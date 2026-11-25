@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#090d16" />
+    </linearGradient>
+    <linearGradient id="cyanAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="orangeAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Escudo Base Hexagonal -->
+  <polygon points="250,25 450,110 450,330 250,475 50,330 50,110" fill="url(#shieldGrad)" stroke="#38bdf8" stroke-width="8" stroke-linejoin="round" />
+  
+  <!-- Borde Interno Tech -->
+  <polygon points="250,45 430,122 430,318 250,450 70,318 70,122" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="10 6" opacity="0.6" />
+
+  <!-- Silueta de Engranaje Central -->
+  <g transform="translate(250,225)" opacity="0.25">
+    <circle r="90" fill="none" stroke="#38bdf8" stroke-width="16" stroke-dasharray="24 16" />
+    <circle r="60" fill="none" stroke="#38bdf8" stroke-width="6" />
+  </g>
+
+  <!-- Llave Mecánica Cruzada estilizada -->
+  <g transform="translate(250,215) rotate(-35)" filter="url(#glow)">
+    <rect x="-14" y="-85" width="28" height="170" rx="8" fill="url(#cyanAccent)" />
+    <!-- Cabeza Llave superior -->
+    <path d="M -30,-85 C -30,-120 30,-120 30,-85 L 14,-75 L 14,-60 L -14,-60 L -14,-75 Z" fill="url(#cyanAccent)" />
+    <circle cx="0" cy="-92" r="14" fill="#0f172a" />
+    <!-- Cabeza Llave inferior (boca abierta) -->
+    <path d="M -32,85 C -32,125 32,125 32,85 L 14,75 L 0,92 L -14,75 Z" fill="url(#cyanAccent)" />
+  </g>
+
+  <!-- Silueta Automóvil Deportivo Moderna Superpuesta -->
+  <path d="M 120,270 Q 155,245 200,242 L 230,205 Q 245,190 280,190 L 325,190 Q 350,190 365,225 L 395,255 Q 415,265 415,282 L 405,295 L 380,295 C 380,275 350,275 350,295 L 175,295 C 175,275 145,275 145,295 L 115,295 Q 110,285 120,270 Z" fill="url(#orangeAccent)" opacity="0.95" />
+  
+  <!-- Ruedas del Auto -->
+  <circle cx="160" cy="295" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4" />
+  <circle cx="160" cy="295" r="7" fill="#38bdf8" />
+  <circle cx="365" cy="295" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="4" />
+  <circle cx="365" cy="295" r="7" fill="#38bdf8" />
+
+  <!-- Texto AUTOFIX PRO -->
+  <text x="250" y="380" font-family="'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="44" fill="#ffffff" text-anchor="middle" letter-spacing="4">
+    AUTOFIX <tspan fill="#38bdf8">PRO</tspan>
+  </text>
+  <text x="250" y="410" font-family="'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="16" fill="#94a3b8" text-anchor="middle" letter-spacing="6">
+    TALLER &amp; ÓRDENES DE TRABAJO
+  </text>
+</svg>

@@ -1,0 +1,91 @@
+package com.futbolscout.aplicacion.servicio;
+
+import com.futbolscout.dominio.excepcion.RecursoNoEncontradoExcepcion;
+import com.futbolscout.dominio.excepcion.ReglaNegocioExcepcion;
+import com.futbolscout.dominio.modelo.Vehiculo;
+import com.futbolscout.dominio.puerto.entrada.VehiculoUseCase;
+import com.futbolscout.dominio.puerto.salida.ClienteRepositoryPort;
+import com.futbolscout.dominio.puerto.salida.VehiculoRepositoryPort;
+
+import java.util.List;
+
+/**
+ * Servicio de aplicación para la gestión de vehículos automotores.
+ */
+public class VehiculoService implements VehiculoUseCase {
+
+    private final VehiculoRepositoryPort vehiculoRepository;
+    private final ClienteRepositoryPort clienteRepository;
+
+    public VehiculoService(VehiculoRepositoryPort vehiculoRepository, ClienteRepositoryPort clienteRepository) {
+        this.vehiculoRepository = vehiculoRepository;
+        this.clienteRepository = clienteRepository;
+    }
+
+    @Override
+    public Vehiculo registrarVehiculo(String placa, String marca, String modelo, Integer anio, String color, Integer kilometraje, String numeroVin, Long clienteId) {
+        if (placa == null || placa.trim().isEmpty()) {
+            throw new ReglaNegocioExcepcion("La placa del vehículo es obligatoria");
+        }
+        String placaLimpia = placa.trim().toUpperCase();
+        if (vehiculoRepository.existePorPlaca(placaLimpia)) {
+            throw new ReglaNegocioExcepcion("Ya existe un vehículo registrado con la placa: " + placaLimpia);
+        }
+        if (marca == null || marca.trim().isEmpty()) {
+            throw new ReglaNegocioExcepcion("La marca del vehículo es obligatoria");
+        }
+        if (modelo == null || modelo.trim().isEmpty()) {
+            throw new ReglaNegocioExcepcion("El modelo del vehículo es obligatorio");
+        }
+        if (clienteId == null) {
+            throw new ReglaNegocioExcepcion("El ID del cliente propietario es obligatorio");
+        }
+        clienteRepository.buscarPorId(clienteId)
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("No se puede registrar el vehículo: Cliente no encontrado con ID " + clienteId));
+
+        if (kilometraje != null && kilometraje < 0) {
+            throw new ReglaNegocioExcepcion("El kilometraje no puede ser negativo");
+        }
+
+        Vehiculo vehiculo = new Vehiculo(null, placaLimpia, marca.trim(), modelo.trim(), anio, color, kilometraje != null ? kilometraje : 0, numeroVin, clienteId);
+        return vehiculoRepository.guardar(vehiculo);
+    }
+
+    @Override
+    public Vehiculo actualizarKilometraje(Long id, Integer nuevoKilometraje) {
+        Vehiculo vehiculo = obtenerPorId(id);
+        if (nuevoKilometraje == null || nuevoKilometraje < 0) {
+            throw new ReglaNegocioExcepcion("El nuevo kilometraje debe ser un valor válido mayor o igual a cero");
+        }
+        if (vehiculo.getKilometraje() != null && nuevoKilometraje < vehiculo.getKilometraje()) {
+            throw new ReglaNegocioExcepcion("El nuevo kilometraje (" + nuevoKilometraje + ") no puede ser menor al kilometraje registrado anteriormente (" + vehiculo.getKilometraje() + ")");
+        }
+        vehiculo.setKilometraje(nuevoKilometraje);
+        return vehiculoRepository.guardar(vehiculo);
+    }
+
+    @Override
+    public Vehiculo obtenerPorId(Long id) {
+        return vehiculoRepository.buscarPorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("Vehículo no encontrado con ID: " + id));
+    }
+
+    @Override
+    public Vehiculo buscarPorPlaca(String placa) {
+        if (placa == null || placa.trim().isEmpty()) {
+            throw new ReglaNegocioExcepcion("La placa de búsqueda no puede estar vacía");
+        }
+        return vehiculoRepository.buscarPorPlaca(placa.trim().toUpperCase())
+                .orElseThrow(() -> new RecursoNoEncontradoExcepcion("Vehículo no encontrado con la placa: " + placa.trim().toUpperCase()));
+    }
+
+    @Override
+    public List<Vehiculo> listarPorCliente(Long clienteId) {
+        return vehiculoRepository.listarPorCliente(clienteId);
+    }
+
+    @Override
+    public List<Vehiculo> listarTodos() {
+        return vehiculoRepository.listarTodos();
+    }
+}

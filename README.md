@@ -1,20 +1,31 @@
-# ⚽ FutbolScout - Plataforma de Gestión de Torneos y Scouting Deportivo
+# 🚗 AutoFix Pro - Sistema Integral de Taller Mecánico & Órdenes de Trabajo
 
-Plataforma web profesional para gestión de campeonatos de fútbol formativo/juvenil, seguimiento de talentos deportivos (*scouting*), arbitraje en vivo y tablas de posiciones automatizadas con algoritmo Round-Robin.
+Plataforma web empresarial en **Spring Boot 3 / Java 21** bajo **Arquitectura Hexagonal (Puertos y Adaptadores)** para la administración integral de talleres automotrices, recepción vehicular, asignación de personal técnico según especialidad, catálogo de repuestos con control de stock en almacén y ciclo de vida de Órdenes de Trabajo (OT).
+
+Proyecto desarrollado para el **4to Semestre - Tecsup Arequipa**.
 
 ---
 
-## 🚀 Tecnologías y Arquitectura
+## 🛠️ Tecnologías y Arquitectura
 
-* **Backend:** Spring Boot 3.3.5 / Java 21
-* **Arquitectura:** **Arquitectura Hexagonal (Puertos y Adaptadores)**
-  * `dominio`: Modelos POJO puros, contratos de repositorios y casos de uso (0 dependencias de framework).
-  * `aplicacion`: Servicios de orquestación de negocio.
-  * `infraestructura`: Controladores REST, JPA/Hibernate, Spring Security JWT, adaptadores web y configuración.
-* **Seguridad:** Autenticación JWT con roles diferenciados (`ORGANIZADOR`, `ARBITRO`, `VISOR`).
-* **Base de Datos:** H2 Database persistente en archivo / PostgreSQL.
-* **Documentación API:** Swagger / OpenAPI 3.0 en `/swagger-ui.html`.
-* **Frontend:** HTML5, CSS3, JavaScript modular, Bootstrap 5.3, FontAwesome 6, Google Fonts (`Bebas Neue`), diseño deportivo estilo Matchday Broadcast.
+* **Backend:** Spring Boot 3.3.5 / Java 21 LTS
+* **Arquitectura:** **Arquitectura Hexagonal Estricta (Ports & Adapters)**
+  * `dominio`: Modelos POJO puros (`OrdenTrabajo`, `Repuesto`, `Vehiculo`, `Cliente`, `Mecanico`), puertos de entrada (`UseCase`) y salida (`RepositoryPort`). Cero acoplamiento a frameworks.
+  * `aplicacion`: Servicios de aplicación puros (`OrdenTrabajoService`, `RepuestoService`, `VehiculoService`, etc.) instanciados explícitamente en `BeanConfig.java`.
+  * `infraestructura`: Controladores REST, DTOs con Bean Validation, entidades JPA/Hibernate, repositorios Spring Data, adaptadores de persistencia y Spring Security.
+* **Base de Datos:** H2 Database persistente en archivo local / compatible con PostgreSQL.
+* **Documentación Interactiva:** Swagger OpenAPI 3 en `/swagger-ui/index.html`.
+* **Frontend:** HTML5, CSS3, JavaScript Asíncrono, Bootstrap 5.3, FontAwesome 6, Google Fonts (`Plus Jakarta Sans`), Tablero Kanban interactivo y diseño automotriz responsivo.
+* **Pruebas:** JUnit 5 con suite unitaria de lógica de negocio (`AutoFixProFlujoTest`).
+
+---
+
+## 👥 Estructura de Sustentación para 2 Integrantes
+
+| Integrante | Rol en la Sustentación | Responsabilidades y Módulos |
+| :--- | :--- | :--- |
+| **Integrante 1 (Operativo & Taller)** | **Líder de Órdenes & Almacén** | • **Tablero Kanban**: Ciclo de vida de la OT (`Recepción` $\rightarrow$ `Diagnóstico` $\rightarrow$ `En Reparación` $\rightarrow$ `Finalizado` $\rightarrow$ `Entregado`).<br>• **Control de Almacén**: Descuento automático de inventario al vincular repuestos a la orden.<br>• **Liquidación de Costos**: Recálculo automático ($\text{Mano de Obra} + \text{Repuestos}$).<br>• **Alertas de Stock**: Filtrado en tiempo real de repuestos con $\text{stock} \le \text{stockMinimo}$. |
+| **Integrante 2 (Flota & Soporte)** | **Líder de Clientes, Vehículos & Personal** | • **Recepción Vehicular & Clientes**: Validación de placa única y DNI/RUC.<br>• **Control de Kilometraje**: Regla que prohíbe reducir el odómetro vehicular.<br>• **Personal Técnico**: Roster de mecánicos por especialidad automotriz y toggle de disponibilidad.<br>• **Historial Clínico por Placa**: Búsqueda histórica de todos los mantenimientos asociados a un automóvil. |
 
 ---
 
@@ -26,7 +37,7 @@ Plataforma web profesional para gestión de campeonatos de fútbol formativo/juv
 
 ---
 
-## 🛠️ Cómo Ejecutar el Proyecto Localmente
+## 🚀 Cómo Ejecutar el Proyecto Localmente
 
 1. **Clonar el repositorio:**
    ```bash
@@ -39,43 +50,27 @@ Plataforma web profesional para gestión de campeonatos de fútbol formativo/juv
    mvn clean package -DskipTests
    ```
 
-3. **Iniciar la aplicación:**
+3. **Ejecutar la suite de pruebas unitarias:**
+   ```bash
+   mvn test -Dtest=AutoFixProFlujoTest
+   ```
+
+4. **Iniciar la aplicación:**
    ```bash
    java -jar target/futbolscout-0.0.1-SNAPSHOT.jar
    ```
 
-4. **Abrir en el navegador:**
-   * Aplicación Web: [http://localhost:8080](http://localhost:8080)
-   * Swagger OpenAPI: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+5. **Acceder en el navegador:**
+   * 🖥️ **Plataforma Web del Taller:** [http://localhost:8080](http://localhost:8080)
+   * 📘 **Swagger OpenAPI:** [http://localhost:8080/swagger-ui/index.html](http://localhost:8080/swagger-ui/index.html)
+   * 🗄️ **Consola H2:** [http://localhost:8080/h2-console](http://localhost:8080/h2-console) (JDBC: `jdbc:h2:file:./data/futbolscoutdb`)
 
 ---
 
-## 👥 Cuentas de Acceso y Roles de Prueba
+## 🔌 Endpoints REST Principales (Swagger)
 
-| Rol | Usuario | Contraseña | Capacidades |
-| :--- | :--- | :--- | :--- |
-| **Organizador** | `organizador` | `admin123` | Crear torneos, registrar clubes y futbolistas, generar fixture Round-Robin |
-| **Árbitro** | `arbitro` | `arbitro123` | Iniciar partidos, registrar goles, tarjetas, faltas y finalizar encuentros |
-| **Scout / Visor** | `scout` | `scout123` | Explorar futbolistas en el radar y agregarlos a su lista de seguimiento |
-| **Público / Invitado** | *(Sin sesión)* | *(Ninguna)* | Consultar la tabla de posiciones y estadísticas de cualquier torneo |
-
----
-
-## 📁 Estructura del Proyecto
-
-```
-FutbolScout/
-├── src/
-│   ├── main/
-│   │   ├── java/com/futbolscout/
-│   │   │   ├── dominio/            # Modelos puros, puertos de entrada y salida
-│   │   │   ├── aplicacion/         # Servicios de aplicación y lógica de negocio
-│   │   │   └── infraestructura/    # Controladores REST, JPA, Spring Security, Swagger
-│   │   └── resources/
-│   │       ├── application.yml     # Configuración de base de datos y JWT
-│   │       └── static/             # Frontend web (index.html, app.js, style.css, img/)
-│   └── test/                       # Pruebas unitarias
-├── docker-compose.yml              # Configuración opcional para PostgreSQL
-├── pom.xml                         # Dependencias Maven y configuración del build
-└── README.md
-```
+* `/api/v1/ordenes-trabajo`: Apertura, asignación de mecánicos, carga de mano de obra y consumo de repuestos.
+* `/api/v1/repuestos`: Catálogo, reabastecimiento directo, despacho y alertas de stock bajo.
+* `/api/v1/vehiculos`: Registro vehicular, actualización de odómetro y búsqueda por placa.
+* `/api/v1/clientes`: Directorio de clientes con DNI o RUC.
+* `/api/v1/mecanicos`: Personal técnico con especialidades y disponibilidad en boxes.

@@ -50,6 +50,11 @@ public class SecurityConfig {
                         // Endpoints públicos de documentación y autenticación
                         .requestMatchers(
                                 "/api/v1/autenticacion/**",
+                                "/api/v1/clientes/**",
+                                "/api/v1/vehiculos/**",
+                                "/api/v1/mecanicos/**",
+                                "/api/v1/repuestos/**",
+                                "/api/v1/ordenes-trabajo/**",
                                 "/h2-console/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",

@@ -56,4 +56,40 @@ public class BeanConfig {
             ProveedorTokenPort proveedorToken) {
         return new AutenticacionService(usuarioRepository, cifradorPassword, proveedorToken);
     }
+
+    // ==========================================
+    // AUTOFIX PRO - TALLER MECÁNICO (FASE 2)
+    // ==========================================
+
+    @Bean
+    public ClienteUseCase clienteUseCase(ClienteRepositoryPort clienteRepository) {
+        return new ClienteService(clienteRepository);
+    }
+
+    @Bean
+    public VehiculoUseCase vehiculoUseCase(
+            VehiculoRepositoryPort vehiculoRepository,
+            ClienteRepositoryPort clienteRepository) {
+        return new VehiculoService(vehiculoRepository, clienteRepository);
+    }
+
+    @Bean
+    public MecanicoUseCase mecanicoUseCase(MecanicoRepositoryPort mecanicoRepository) {
+        return new MecanicoService(mecanicoRepository);
+    }
+
+    @Bean
+    public RepuestoUseCase repuestoUseCase(RepuestoRepositoryPort repuestoRepository) {
+        return new RepuestoService(repuestoRepository);
+    }
+
+    @Bean
+    public OrdenTrabajoUseCase ordenTrabajoUseCase(
+            OrdenTrabajoRepositoryPort ordenTrabajoRepository,
+            VehiculoRepositoryPort vehiculoRepository,
+            ClienteRepositoryPort clienteRepository,
+            MecanicoRepositoryPort mecanicoRepository,
+            RepuestoRepositoryPort repuestoRepository) {
+        return new OrdenTrabajoService(ordenTrabajoRepository, vehiculoRepository, clienteRepository, mecanicoRepository, repuestoRepository);
+    }
 }

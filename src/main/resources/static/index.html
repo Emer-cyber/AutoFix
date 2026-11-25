@@ -3,69 +3,138 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FutbolScout - Plataforma de Torneos y Scouting</title>
-    <link rel="icon" type="image/svg+xml" href="/img/futbolscout-logo.svg">
-    <!-- Google Fonts: Bebas Neue para títulos deportivos de impacto -->
+    <title>AutoFix Pro - Sistema Integral de Taller Mecánico & Órdenes de Trabajo</title>
+    <link rel="icon" type="image/svg+xml" href="/img/autofix-logo.svg">
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5.3 & FontAwesome -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="vendor/brackets-viewer.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-light">
+<body>
 
     <!-- Navbar Principal -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm py-1">
+    <nav class="navbar navbar-expand-lg navbar-dark af-navbar sticky-top py-2 shadow-sm">
         <div class="container-fluid px-4">
-            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold py-0 my-0" href="#">
-                <img src="/img/futbolscout-logo.svg" alt="FutbolScout Logo" style="height: 46px; width: 46px; object-fit: contain; filter: drop-shadow(0 0 8px rgba(56,189,248,0.6));">
-                <span class="fs-4 fw-bold text-white">FutbolScout</span>
-            </a>
-            
-            <div class="d-flex align-items-center gap-3">
-                <a href="/swagger-ui.html" target="_blank" class="btn btn-sm btn-outline-info">
-                    <i class="fa-solid fa-code"></i> Swagger OpenAPI
-                </a>
-                
-                <div id="userInfo" class="d-flex align-items-center gap-2 text-white">
-                    <span id="userBadge" class="badge bg-secondary">Invitado</span>
-                    <span id="userName" class="small fw-semibold">Sin sesión</span>
-                    <button id="btnLoginModal" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#loginModal">
-                        <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
-                    </button>
-                    <button id="btnLogout" class="btn btn-sm btn-outline-danger d-none" onclick="logout()">
-                        <i class="fa-solid fa-right-from-bracket"></i> Salir
-                    </button>
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold py-0" href="#">
+                <img src="/img/autofix-logo.svg" alt="AutoFix Pro Logo" style="height: 44px; width: 44px;" class="af-logo-glow">
+                <div>
+                    <span class="fs-4 fw-bold text-white tracking-wide">AutoFix <span class="text-info">Pro</span></span>
+                    <span class="d-block text-secondary small" style="font-size: 0.72rem; letter-spacing: 1px;">SISTEMA DE GESTIÓN DE TALLER &amp; OT</span>
                 </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-dark border border-secondary text-light px-2 py-1 small d-none d-md-inline-block">
+                    <i class="fa-solid fa-graduation-cap text-warning me-1"></i> Tecsup Arequipa - Semestre 4
+                </span>
+                
+                <a href="/swagger-ui/index.html" target="_blank" class="btn btn-sm btn-outline-info d-flex align-items-center gap-1">
+                    <i class="fa-solid fa-code"></i> <span class="d-none d-sm-inline">Swagger OpenAPI</span>
+                </a>
+
+                <button class="btn btn-sm btn-primary fw-semibold d-flex align-items-center gap-1 shadow-sm" onclick="abrirModalNuevaOT()">
+                    <i class="fa-solid fa-plus-circle"></i> Nueva Orden de Trabajo
+                </button>
             </div>
         </div>
     </nav>
 
-    <!-- Contenido Principal -->
+    <!-- Contenedor Principal -->
     <div class="container-fluid py-4 px-4">
-        
-        <!-- Pestañas de Navegación -->
-        <ul class="nav nav-pills nav-fill bg-white p-2 rounded-3 shadow-sm mb-4" id="mainTabs" role="tablist">
+
+        <!-- Barra Superior de KPIs Automotrices -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card kpi-card kpi-blue p-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-bold text-uppercase">Vehículos en Taller</span>
+                            <h3 class="fw-bold mb-0 text-slate-800" id="kpiVehiculosTaller">0</h3>
+                            <small class="text-primary fw-semibold" id="kpiOtsAbiertasSub">0 órdenes en proceso</small>
+                        </div>
+                        <div class="kpi-icon bg-info-subtle text-primary">
+                            <i class="fa-solid fa-car-side"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card kpi-card kpi-green p-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-bold text-uppercase">En Reparación Activa</span>
+                            <h3 class="fw-bold mb-0 text-success" id="kpiEnReparacion">0</h3>
+                            <small class="text-muted" id="kpiMecanicosOcupados">Con técnicos asignados</small>
+                        </div>
+                        <div class="kpi-icon bg-success-subtle text-success">
+                            <i class="fa-solid fa-wrench"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card kpi-card kpi-amber p-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-bold text-uppercase">Alertas de Stock</span>
+                            <h3 class="fw-bold mb-0 text-danger" id="kpiAlertasStock">0</h3>
+                            <small class="text-danger fw-semibold" id="kpiStockSub">Repuestos bajo mínimo</small>
+                        </div>
+                        <div class="kpi-icon bg-warning-subtle text-warning">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card kpi-card kpi-rose p-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small fw-bold text-uppercase">Facturación en Curso</span>
+                            <h3 class="fw-bold mb-0 text-dark" id="kpiFacturacionTotal">S/ 0.00</h3>
+                            <small class="text-muted" id="kpiLiquidadoSub">Mano de obra + repuestos</small>
+                        </div>
+                        <div class="kpi-icon bg-danger-subtle text-danger">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestañas de Navegación del Sistema -->
+        <ul class="nav nav-pills nav-pills-af bg-white p-2 rounded-3 shadow-sm mb-4 border" id="mainTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active fw-bold" id="tab-tabla-btn" data-bs-toggle="pill" data-bs-target="#tab-tabla" type="button" role="tab">
-                    <i class="fa-solid fa-ranking-star me-2"></i> 1. Tabla de Posiciones
+                <button class="nav-link active" id="tab-kanban-btn" data-bs-toggle="pill" data-bs-target="#tab-kanban" type="button" role="tab">
+                    <i class="fa-solid fa-table-columns me-2"></i> 1. Tablero Kanban de Órdenes (OT)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link fw-bold" id="tab-arbitro-btn" data-bs-toggle="pill" data-bs-target="#tab-arbitro" type="button" role="tab">
-                    <i class="fa-solid fa-whistle me-2"></i> 2. Arbitraje & Marcador en Vivo
+                <button class="nav-link" id="tab-repuestos-btn" data-bs-toggle="pill" data-bs-target="#tab-repuestos" type="button" role="tab" onclick="cargarRepuestos()">
+                    <i class="fa-solid fa-boxes-stacked me-2"></i> 2. Almacén &amp; Repuestos
+                    <span id="badgeAlertasNav" class="badge bg-danger ms-1 d-none">0</span>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link fw-bold" id="tab-scout-btn" data-bs-toggle="pill" data-bs-target="#tab-scout" type="button" role="tab">
-                    <i class="fa-solid fa-binoculars me-2"></i> 3. Radar de Talentos (Scout)
+                <button class="nav-link" id="tab-vehiculos-btn" data-bs-toggle="pill" data-bs-target="#tab-vehiculos" type="button" role="tab" onclick="cargarVehiculosYClientes()">
+                    <i class="fa-solid fa-truck-pickup me-2"></i> 3. Clientes &amp; Vehículos
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link fw-bold" id="tab-fixture-btn" data-bs-toggle="pill" data-bs-target="#tab-fixture" type="button" role="tab">
-                    <i class="fa-solid fa-calendar-days me-2"></i> 4. Torneos & Fixture
+                <button class="nav-link" id="tab-mecanicos-btn" data-bs-toggle="pill" data-bs-target="#tab-mecanicos" type="button" role="tab" onclick="cargarMecanicos()">
+                    <i class="fa-solid fa-user-gear me-2"></i> 4. Personal Técnico
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-historial-btn" data-bs-toggle="pill" data-bs-target="#tab-historial" type="button" role="tab">
+                    <i class="fa-solid fa-clock-rotate-left me-2"></i> 5. Historial Clínico por Placa
                 </button>
             </li>
         </ul>
@@ -73,491 +142,750 @@
         <!-- Contenido de las Pestañas -->
         <div class="tab-content" id="mainTabsContent">
 
-            <!-- TAB 1: TABLA DE POSICIONES (ESTILO LEAGUE STANDING DEPORTIVO) -->
-            <div class="tab-pane fade show active" id="tab-tabla" role="tabpanel">
-                <div class="league-standing-container p-4 rounded-4 shadow-lg mb-4">
-                    <!-- Cabecera de Impacto con Nombre Dinámico del Campeonato -->
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 pb-3 border-bottom border-light border-opacity-10 gap-3">
-                        <div class="text-center text-md-start">
-                            <div class="d-flex align-items-center gap-3 justify-content-center justify-content-md-start flex-wrap">
-                                <h1 class="league-title text-uppercase mb-0" id="torneoNombreDisplay">COPA ELITE JUVENIL 2026</h1>
-                                <span class="season-badge" id="torneoTemporadaBadge">SUB-20</span>
-                            </div>
+            <!-- ==========================================
+                 TAB 1: TABLERO KANBAN DE ÓRDENES DE TRABAJO
+                 ========================================== -->
+            <div class="tab-pane fade show active" id="tab-kanban" role="tabpanel">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-clipboard-list text-primary me-2"></i>Flujo Operativo de Órdenes de Trabajo</h4>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="totalOtsBadge">Cargando...</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="text" id="filtroPlacaKanban" class="form-control form-control-sm" placeholder="🔍 Filtrar por placa o cliente..." onkeyup="filtrarKanban()" style="max-width: 250px;">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="cargarKanbanOTs()" title="Actualizar tablero">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tablero Kanban Horizontal -->
+                <div class="kanban-board">
+                    <!-- Columna 1: RECEPCION -->
+                    <div class="kanban-col kanban-col-recepcion">
+                        <div class="kanban-header">
+                            <span><i class="fa-solid fa-clipboard-check me-2"></i>1. Recepción</span>
+                            <span class="badge bg-info text-dark rounded-pill" id="countColRecepcion">0</span>
                         </div>
-                        <div class="tournament-selector-group d-flex align-items-center gap-2 flex-wrap justify-content-center">
-                            <div class="dropdown position-relative" id="tournamentDropdownContainer">
-                                <button class="tournament-select-btn d-flex align-items-center gap-2" type="button" id="tournamentDropdownBtn" onclick="toggleTournamentDropdown(event)" aria-expanded="false">
-                                    <span class="trophy-badge"><i class="fa-solid fa-trophy"></i></span>
-                                    <span class="selector-label">Torneo:</span>
-                                    <span class="selected-tournament-name" id="selectedTournamentName">Copa Elite Juvenil 2026 (Sub-20)</span>
-                                    <i class="fa-solid fa-chevron-down dropdown-arrow ms-1"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end tournament-dropdown-menu shadow-lg" id="tournamentDropdownMenu" aria-labelledby="tournamentDropdownBtn">
-                                    <li>
-                                        <button class="dropdown-item tournament-dropdown-item active d-flex align-items-center justify-content-between py-2 px-3" type="button" onclick="cambiarTorneoActivo(1)">
-                                            <div class="d-flex align-items-center gap-2">
-                                                <i class="fa-solid fa-trophy text-warning small"></i>
-                                                <span class="fw-bold">Copa Elite Juvenil 2026</span>
-                                            </div>
-                                            <span class="badge bg-info text-dark ms-3 small">Sub-20</span>
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button class="dropdown-item tournament-dropdown-item d-flex align-items-center justify-content-between py-2 px-3" type="button" onclick="cambiarTorneoActivo(33)">
-                                            <div class="d-flex align-items-center gap-2">
-                                                <i class="fa-solid fa-trophy text-secondary small"></i>
-                                                <span class="fw-bold">Torneo Clausura Pro 2026</span>
-                                            </div>
-                                            <span class="badge bg-secondary bg-opacity-50 text-white ms-3 small">Sub-18</span>
-                                        </button>
-                                    </li>
-                                    <li><hr class="dropdown-divider border-secondary opacity-25"></li>
-                                    <li>
-                                        <a class="dropdown-item tournament-dropdown-item small text-info d-flex align-items-center gap-2 py-2 px-3" href="#tab-fixture" onclick="document.getElementById('tab-fixture-btn').click()">
-                                            <i class="fa-solid fa-plus-circle text-warning"></i>
-                                            <span>Crear nuevo torneo...</span>
-                                        </a>
-                                    </li>
-                                </ul>
-                                <select id="torneoSelect" class="d-none" onchange="cambiarTorneoActivo(this.value)">
-                                    <option value="1">Copa Elite Juvenil 2026</option>
-                                    <option value="33">Torneo Clausura Pro 2026</option>
-                                </select>
-                            </div>
-                            <button class="tournament-refresh-btn" onclick="cargarTablaPosiciones()" title="Actualizar datos">
-                                <i class="fa-solid fa-rotate"></i>
-                                <span>Actualizar</span>
+                        <div class="kanban-cards" id="cardsRecepcion">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Columna 2: DIAGNOSTICO -->
+                    <div class="kanban-col kanban-col-diagnostico">
+                        <div class="kanban-header">
+                            <span><i class="fa-solid fa-magnifying-glass-chart me-2"></i>2. Diagnóstico</span>
+                            <span class="badge bg-warning text-dark rounded-pill" id="countColDiagnostico">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cardsDiagnostico">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Columna 3: EN_REPARACION -->
+                    <div class="kanban-col kanban-col-reparacion">
+                        <div class="kanban-header">
+                            <span><i class="fa-solid fa-screwdriver-wrench me-2"></i>3. En Reparación</span>
+                            <span class="badge bg-success rounded-pill" id="countColReparacion">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cardsReparacion">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Columna 4: FINALIZADO -->
+                    <div class="kanban-col kanban-col-finalizado">
+                        <div class="kanban-header">
+                            <span><i class="fa-solid fa-flag-checkered me-2"></i>4. Finalizado / Facturar</span>
+                            <span class="badge bg-purple text-dark rounded-pill" id="countColFinalizado" style="background-color: #e9d5ff;">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cardsFinalizado">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Columna 5: ENTREGADO -->
+                    <div class="kanban-col kanban-col-entregado">
+                        <div class="kanban-header">
+                            <span><i class="fa-solid fa-circle-check me-2"></i>5. Entregado</span>
+                            <span class="badge bg-secondary rounded-pill" id="countColEntregado">0</span>
+                        </div>
+                        <div class="kanban-cards" id="cardsEntregado">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 2: ALMACÉN & CATÁLOGO DE REPUESTOS
+                 ========================================== -->
+            <div class="tab-pane fade" id="tab-repuestos" role="tabpanel">
+                <div class="card border-0 shadow-sm rounded-3 p-4 bg-white">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                        <div>
+                            <h4 class="fw-bold mb-1"><i class="fa-solid fa-boxes-stacked text-primary me-2"></i>Catálogo de Repuestos &amp; Control de Almacén</h4>
+                            <p class="text-muted small mb-0">Supervisión de stock, insumos consumidos y reabastecimiento en tiempo real.</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-danger" onclick="filtrarRepuestosAlertas()">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Ver Alertas de Stock Bajo
+                            </button>
+                            <button class="btn btn-sm btn-primary" onclick="abrirModalNuevoRepuesto()">
+                                <i class="fa-solid fa-plus"></i> Registrar Repuesto
                             </button>
                         </div>
                     </div>
 
-                    <!-- Encabezado de Columnas en Contraste Blanco -->
-                    <div class="league-table-header d-flex align-items-center justify-content-between mb-3 rounded-2 text-uppercase fw-bolder shadow-sm">
-                        <div class="d-flex align-items-center header-left">
-                            <span class="col-pos text-center">NO</span>
-                            <span class="col-club ms-3">NOMBRE DEL CLUB</span>
-                        </div>
-                        <div class="d-flex align-items-center header-stats text-center">
-                            <span class="col-stat">PJ</span>
-                            <span class="col-stat">G</span>
-                            <span class="col-stat">E</span>
-                            <span class="col-stat">P</span>
-                            <span class="col-stat">GF</span>
-                            <span class="col-stat">GC</span>
-                            <span class="col-stat">DG</span>
-                            <span class="col-stat col-pts">PTS</span>
-                        </div>
-                    </div>
-
-                    <!-- Filas Dinámicas de la Tabla (Generadas por app.js) -->
-                    <div id="tablaPosicionesBody" class="d-flex flex-column gap-2">
-                        <div class="text-center text-white-50 py-4"><i class="fa-solid fa-spinner fa-spin me-2"></i>Cargando posiciones...</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 2: ARBITRAJE Y EN VIVO -->
-            <div class="tab-pane fade" id="tab-arbitro" role="tabpanel">
-                <div class="row g-4">
-                    <div class="col-lg-7">
-                        <div class="card border-0 shadow-sm rounded-4 h-100">
-                            <div class="card-header bg-white py-3 border-0">
-                                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-stopwatch text-danger me-2"></i>Panel del Árbitro - Partido en Disputa</h5>
-                                <small class="text-muted">Registra goles e incidencias. La tabla se recalculará en tiempo real.</small>
-                            </div>
-                            <div class="card-body">
-                                <div id="marcadorCard" class="bg-dark text-white p-4 rounded-4 text-center mb-4 shadow">
-                                    <div class="badge bg-danger mb-2 px-3 py-2 text-uppercase" id="partidoEstadoBadge">EN_JUEGO</div>
-                                    <h6 class="text-white-50" id="partidoJornada">Jornada 1</h6>
-                                    
-                                    <div class="row align-items-center justify-content-center my-3">
-                                        <div class="col-5 text-end">
-                                            <h4 class="fw-bold mb-0" id="equipoLocalNombre">FBC Melgar</h4>
-                                            <span class="badge bg-secondary">Local</span>
-                                        </div>
-                                        <div class="col-2">
-                                            <div class="display-4 fw-bolder text-warning">
-                                                <span id="golesLocalDisplay">0</span> - <span id="golesVisitanteDisplay">0</span>
-                                            </div>
-                                        </div>
-                                        <div class="col-5 text-start">
-                                            <h4 class="fw-bold mb-0" id="equipoVisitanteNombre">Sporting Cristal</h4>
-                                            <span class="badge bg-secondary">Visitante</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="d-flex justify-content-center gap-2 mt-3">
-                                        <button class="btn btn-success px-4" onclick="abrirModalGol('LOCAL')">
-                                            <i class="fa-solid fa-futbol"></i> Gol Local
-                                        </button>
-                                        <button class="btn btn-warning px-3" onclick="abrirModalCorregirMarcador()">
-                                            <i class="fa-solid fa-pen-to-square"></i> Corregir
-                                        </button>
-                                        <button class="btn btn-danger px-4" onclick="abrirModalGol('VISITANTE')">
-                                            <i class="fa-solid fa-futbol"></i> Gol Visitante
-                                        </button>
-                                        <button class="btn btn-outline-light" onclick="finalizarPartidoActual()">
-                                            <i class="fa-solid fa-flag-checkered"></i> Finalizar
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <h6 class="fw-bold"><i class="fa-solid fa-list-ul me-2"></i>Acta de Incidencias del Partido</h6>
-                                <div class="list-group list-group-flush" id="listaEventos">
-                                    <div class="text-muted text-center py-3">No hay incidencias registradas aún</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-5">
-                        <div class="card border-0 shadow-sm rounded-4 h-100">
-                            <div class="card-header bg-white py-3 border-0">
-                                <h5 class="fw-bold mb-0"><i class="fa-solid fa-list-check me-2"></i>Seleccionar Partido del Torneo</h5>
-                            </div>
-                            <div class="card-body p-0">
-                                <div class="list-group list-group-flush" id="listaPartidosSelector">
-                                    <div class="p-3 text-center text-muted">Cargando partidos...</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 3: RADAR DE TALENTOS (SCOUT) -->
-            <div class="tab-pane fade" id="tab-scout" role="tabpanel">
-                <div class="row g-4">
-                    <!-- Filtros -->
-                    <div class="col-lg-3">
-                        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
-                            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-filter text-primary me-2"></i>Filtros de Búsqueda</h6>
-                            
-                            <div class="mb-3">
-                                <label class="form-label small fw-bold">Posición en Campo</label>
-                                <select id="filtroPosicion" class="form-select form-select-sm">
-                                    <option value="">Todas las posiciones</option>
-                                    <option value="DELANTERO" selected>DELANTERO</option>
-                                    <option value="MEDIOCAMPISTA">MEDIOCAMPISTA</option>
-                                    <option value="DEFENSOR">DEFENSOR</option>
-                                    <option value="ARQUERO">ARQUERO</option>
-                                </select>
-                            </div>
-
-                            <div class="row g-2 mb-3">
-                                <div class="col-6">
-                                    <label class="form-label small fw-bold">Edad Mínima</label>
-                                    <input type="number" id="filtroEdadMin" class="form-control form-control-sm" value="16" min="10" max="60">
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-bold">Edad Máxima</label>
-                                    <input type="number" id="filtroEdadMax" class="form-control form-control-sm" value="21" min="10" max="60">
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label small fw-bold">Goles Mínimos</label>
-                                <input type="number" id="filtroGolesMin" class="form-control form-control-sm" value="4" min="0">
-                            </div>
-
-                            <button class="btn btn-primary w-100 btn-sm fw-bold" onclick="aplicarFiltrosScout()">
-                                <i class="fa-solid fa-magnifying-glass me-1"></i> Buscar Talentos
-                            </button>
-                        </div>
-
-                        <!-- Lista de Seguimiento Guardada -->
-                        <div class="card border-0 shadow-sm rounded-4 p-3">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-star text-warning me-2"></i>Mi Watchlist</h6>
-                                <span class="badge bg-primary" id="watchlistCount">0</span>
-                            </div>
-                            <small class="text-muted d-block mb-3">Jugadores en observación con tus notas técnicas.</small>
-                            <div id="watchlistContainer" class="list-group list-group-flush small">
-                                <div class="text-muted text-center py-2">Inicia sesión como Scout para ver tu lista</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Resultados de Jugadores -->
-                    <div class="col-lg-9">
-                        <div class="card border-0 shadow-sm rounded-4">
-                            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
-                                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-users text-primary me-2"></i>Jugadores Encontrados</h5>
-                                <span class="badge bg-secondary" id="totalResultadosBadge">0 futbolistas</span>
-                            </div>
-                            <div class="card-body">
-                                <div class="row g-3" id="jugadoresGrid">
-                                    <div class="col-12 text-center text-muted py-5">
-                                        <i class="fa-solid fa-spinner fa-spin me-2"></i>Cargando talentos deportivos...
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 4: TORNEOS & FIXTURE -->
-            <div class="tab-pane fade" id="tab-fixture" role="tabpanel">
-                <div class="row g-4">
-                    <div class="col-lg-4">
-                        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
-                            <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-plus-circle text-success me-2"></i>Crear Torneo (Organizador)</h6>
-                            <div class="mb-2">
-                                <label class="form-label small fw-bold">Nombre del Torneo</label>
-                                <input type="text" id="nuevoTorneoNombre" class="form-control form-control-sm" placeholder="Ej: Torneo Clausura 2026">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label small fw-bold">Categoría</label>
-                                <input type="text" id="nuevoTorneoCategoria" class="form-control form-control-sm" value="Sub-20">
-                            </div>
-                            <button class="btn btn-success btn-sm w-100 fw-bold" onclick="crearNuevoTorneo()">
-                                <i class="fa-solid fa-trophy me-1"></i> Crear Torneo
-                            </button>
-                        </div>
-
-                        <div class="card border-0 shadow-sm rounded-4 p-3">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-shield-halved text-info me-2"></i>Clubes Registrados</h6>
-                                <div class="d-flex gap-1">
-                                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#equipoModal" title="Registrar nuevo club">
-                                        <i class="fa-solid fa-plus me-1"></i>Club
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#jugadorModal" onclick="cargarSelectClubesJugador()" title="Registrar nuevo jugador">
-                                        <i class="fa-solid fa-user-plus me-1"></i>Jugador
-                                    </button>
-                                </div>
-                            </div>
-                            <div id="equiposTorneoList" class="list-group list-group-flush small">
-                                <div class="text-center text-muted py-2">Cargando clubes...</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-8">
-                        <div class="card border-0 shadow-sm rounded-4">
-                            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
-                                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-calendar-check text-primary me-2"></i>Fixture Completo (Round-Robin)</h5>
-                                <button class="btn btn-sm btn-outline-success" onclick="generarFixtureTorneoActual()">
-                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Regenerar Fixture
-                                </button>
-                            </div>
-                            <div class="card-body">
-                                <div id="fixtureTimeline">
-                                    <div class="text-center text-muted py-4">Cargando fixture...</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- MODAL DE LOGIN -->
-    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header border-0 bg-dark text-white">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-lock text-warning me-2"></i>Acceso a FutbolScout</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Usuario</label>
-                        <input type="text" id="loginUsername" class="form-control" value="arbitro">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Contraseña</label>
-                        <input type="password" id="loginPassword" class="form-control" value="arbitro123">
-                    </div>
-                    
-                    <div class="bg-light p-2 rounded-3 mb-3 small">
-                        <span class="fw-bold d-block text-dark mb-1">Cuentas precargadas para la sustentación:</span>
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="button" class="btn btn-xs btn-outline-danger" onclick="setLoginQuick('arbitro', 'arbitro123')">Árbitro</button>
-                            <button type="button" class="btn btn-xs btn-outline-primary" onclick="setLoginQuick('scout', 'scout123')">Visor / Scout</button>
-                            <button type="button" class="btn btn-xs btn-outline-success" onclick="setLoginQuick('organizador', 'admin123')">Organizador</button>
-                        </div>
-                    </div>
-
-                    <button class="btn btn-primary w-100 fw-bold py-2" onclick="ejecutarLogin()">
-                        <i class="fa-solid fa-right-to-bracket me-1"></i> Entrar
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL REGISTRAR GOL -->
-    <div class="modal fade" id="golModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header bg-success text-white border-0">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-futbol me-2"></i>Registrar Gol en Vivo</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Equipo Autor del Gol</label>
-                        <select id="golEquipoSelect" class="form-select" onchange="cargarJugadoresParaGol()"></select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Futbolista Goleador</label>
-                        <select id="golJugadorSelect" class="form-select"></select>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Minuto del Gol</label>
-                        <input type="number" id="golMinutoInput" class="form-control" value="35" min="1" max="120">
-                    </div>
-                    <button class="btn btn-success w-100 fw-bold py-2" onclick="guardarGol()">
-                        <i class="fa-solid fa-check me-1"></i> Registrar Gol y Recalcular Tabla
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL WATCHLIST SCOUT -->
-    <div class="modal fade" id="scoutModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header bg-primary text-white border-0">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-binoculars me-2"></i>Añadir a Lista de Seguimiento</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <input type="hidden" id="scoutJugadorId">
-                    <h6 class="fw-bold mb-3" id="scoutJugadorNombre">Nombre del Jugador</h6>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Calificación de Rendimiento (1 a 10)</label>
-                        <input type="number" id="scoutCalificacionInput" class="form-control" value="9" min="1" max="10">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Notas Técnicas del Scout</label>
-                        <textarea id="scoutNotasInput" class="form-control" rows="3" placeholder="Ej: Gran velocidad, excelente definición en el 1 contra 1, buen juego aéreo."></textarea>
-                    </div>
-                    <button class="btn btn-primary w-100 fw-bold py-2" onclick="guardarEnWatchlist()">
-                        <i class="fa-solid fa-floppy-disk me-1"></i> Guardar en mi Watchlist
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL REGISTRAR NUEVO CLUB / EQUIPO -->
-    <div class="modal fade" id="equipoModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header bg-dark text-white border-0">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-shield-halved text-warning me-2"></i>Registrar Nuevo Club Deportivo</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="alert alert-info py-2 small mb-3">
-                        <i class="fa-solid fa-circle-info me-1"></i> Requiere sesión iniciada con rol <strong>ORGANIZADOR</strong>.
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Nombre del Club</label>
-                        <input type="text" id="nuevoClubNombre" class="form-control" placeholder="Ej: Cienciano">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Ciudad / Sede</label>
-                        <input type="text" id="nuevoClubCiudad" class="form-control" placeholder="Ej: Cusco">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Categoría</label>
-                        <input type="text" id="nuevoClubCategoria" class="form-control" value="Sub-20">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Escudo del Club (Opcional)</label>
-                        <input type="file" id="nuevoClubEscudoFile" class="form-control form-control-sm" accept="image/*" onchange="previsualizarEscudo(this)">
-                        <div class="form-text small text-muted">Sube una imagen del escudo. Si no subes ninguno, se asignará el escudo blanco predeterminado.</div>
-                        <div id="previewEscudoContainer" class="mt-2 d-none d-flex align-items-center gap-2">
-                            <span class="small text-muted">Vista previa:</span>
-                            <img id="previewEscudoImg" src="/img/escudos/escudo-blanco.svg" alt="Escudo" style="width: 38px; height: 38px; object-fit: contain;" class="border p-1 rounded-circle bg-dark">
-                        </div>
-                    </div>
-                    <button class="btn btn-primary w-100 fw-bold py-2" onclick="guardarNuevoEquipo()">
-                        <i class="fa-solid fa-floppy-disk me-1"></i> Guardar Club Deportivo
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL REGISTRAR NUEVO JUGADOR -->
-    <div class="modal fade" id="jugadorModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4 border-0 shadow">
-                <div class="modal-header bg-dark text-white border-0">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus text-warning me-2"></i>Registrar Nuevo Futbolista</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="alert alert-info py-2 small mb-3">
-                        <i class="fa-solid fa-circle-info me-1"></i> Requiere sesión iniciada con rol <strong>ORGANIZADOR</strong>.
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Club Deportivo</label>
-                        <select id="nuevoJugadorClubSelect" class="form-select"></select>
-                    </div>
+                    <!-- Barra de filtros -->
                     <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label fw-bold small">Nombre</label>
-                            <input type="text" id="nuevoJugadorNombre" class="form-control" placeholder="Ej: Paolo">
+                        <div class="col-12 col-md-4">
+                            <input type="text" id="busquedaRepuesto" class="form-control form-control-sm" placeholder="🔍 Buscar por nombre o código OEM..." onkeyup="filtrarTablaRepuestos()">
                         </div>
-                        <div class="col-6">
-                            <label class="form-label fw-bold small">Apellido</label>
-                            <input type="text" id="nuevoJugadorApellido" class="form-control" placeholder="Ej: Guerrero">
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label fw-bold small">Edad</label>
-                            <input type="number" id="nuevoJugadorEdad" class="form-control" value="18" min="10" max="60">
-                        </div>
-                        <div class="col-6">
-                            <label class="form-label fw-bold small">Dorsal / Camiseta</label>
-                            <input type="number" id="nuevoJugadorDorsal" class="form-control" value="9" min="1" max="99">
-                        </div>
-                    </div>
-                    <div class="row g-2 mb-3">
-                        <div class="col-6">
-                            <label class="form-label fw-bold small">Posición</label>
-                            <select id="nuevoJugadorPosicion" class="form-select">
-                                <option value="DELANTERO">DELANTERO</option>
-                                <option value="MEDIOCAMPISTA">MEDIOCAMPISTA</option>
-                                <option value="DEFENSOR">DEFENSOR</option>
-                                <option value="ARQUERO">ARQUERO</option>
+                        <div class="col-12 col-md-4">
+                            <select id="filtroCategoriaRepuesto" class="form-select form-select-sm" onchange="filtrarTablaRepuestos()">
+                                <option value="">Todas las Categorías</option>
+                                <option value="LUBRICANTES_FLUIDOS">Lubricantes &amp; Fluidos</option>
+                                <option value="FILTROS">Filtros</option>
+                                <option value="FRENOS">Frenos &amp; Pastillas</option>
+                                <option value="MOTOR">Motor &amp; Encendido</option>
+                                <option value="SUSPENSION_DIRECCION">Suspensión &amp; Dirección</option>
+                                <option value="ELECTRICO_ILUMINACION">Eléctrico &amp; Iluminación</option>
                             </select>
                         </div>
-                        <div class="col-6">
-                            <label class="form-label fw-bold small">Pie Hábil</label>
-                            <select id="nuevoJugadorPieHabil" class="form-select">
-                                <option value="DIESTRO">DIESTRO</option>
-                                <option value="ZURDO">ZURDO</option>
-                                <option value="AMBIDIESTRO">AMBIDIESTRO</option>
-                            </select>
+                        <div class="col-12 col-md-4 text-end">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="cargarRepuestos()">
+                                <i class="fa-solid fa-rotate"></i> Restablecer Filtros
+                            </button>
                         </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold small">Estatura (metros)</label>
-                        <input type="number" step="0.01" id="nuevoJugadorEstatura" class="form-control" value="1.82">
+
+                    <!-- Tabla de Repuestos -->
+                    <div class="table-responsive">
+                        <table class="table af-table align-middle table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Cód. OEM</th>
+                                    <th>Descripción / Repuesto</th>
+                                    <th>Categoría</th>
+                                    <th>Marca</th>
+                                    <th class="text-center">Stock Actual</th>
+                                    <th class="text-center">Stock Mínimo</th>
+                                    <th class="text-end">Precio Venta</th>
+                                    <th>Ubicación</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyRepuestos">
+                                <tr><td colspan="9" class="text-center py-4 text-muted">Cargando inventario...</td></tr>
+                            </tbody>
+                        </table>
                     </div>
-                    <button class="btn btn-success w-100 fw-bold py-2" onclick="guardarNuevoJugador()">
-                        <i class="fa-solid fa-check me-1"></i> Guardar Futbolista
-                    </button>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 3: CLIENTES & VEHÍCULOS
+                 ========================================== -->
+            <div class="tab-pane fade" id="tab-vehiculos" role="tabpanel">
+                <div class="row g-4">
+                    <!-- Panel Vehículos -->
+                    <div class="col-12 col-lg-7">
+                        <div class="card border-0 shadow-sm rounded-3 p-4 bg-white h-100">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <h5 class="fw-bold mb-0"><i class="fa-solid fa-car text-primary me-2"></i>Vehículos Registrados</h5>
+                                <button class="btn btn-sm btn-primary" onclick="abrirModalNuevoVehiculo()">
+                                    <i class="fa-solid fa-plus"></i> Registrar Vehículo
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table af-table align-middle table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Placa</th>
+                                            <th>Vehículo</th>
+                                            <th>Año</th>
+                                            <th>Kilometraje</th>
+                                            <th>Propietario</th>
+                                            <th class="text-center">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyVehiculos">
+                                        <tr><td colspan="6" class="text-center py-4 text-muted">Cargando vehículos...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Clientes -->
+                    <div class="col-12 col-lg-5">
+                        <div class="card border-0 shadow-sm rounded-3 p-4 bg-white h-100">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <h5 class="fw-bold mb-0"><i class="fa-solid fa-users text-primary me-2"></i>Directorio de Clientes</h5>
+                                <button class="btn btn-sm btn-outline-primary" onclick="abrirModalNuevoCliente()">
+                                    <i class="fa-solid fa-user-plus"></i> Nuevo
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table af-table align-middle table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>DNI / RUC</th>
+                                            <th>Nombre / Razón Social</th>
+                                            <th>Teléfono</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyClientes">
+                                        <tr><td colspan="3" class="text-center py-4 text-muted">Cargando clientes...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 4: PERSONAL TÉCNICO / MECÁNICOS
+                 ========================================== -->
+            <div class="tab-pane fade" id="tab-mecanicos" role="tabpanel">
+                <div class="card border-0 shadow-sm rounded-3 p-4 bg-white">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                        <div>
+                            <h4 class="fw-bold mb-1"><i class="fa-solid fa-user-gear text-primary me-2"></i>Personal Técnico del Taller</h4>
+                            <p class="text-muted small mb-0">Especialidades mecánicas, estado de disponibilidad y asignaciones.</p>
+                        </div>
+                        <button class="btn btn-sm btn-primary" onclick="abrirModalNuevoMecanico()">
+                            <i class="fa-solid fa-user-plus"></i> Registrar Nuevo Mecánico
+                        </button>
+                    </div>
+
+                    <div class="row g-3" id="rosterMecanicos">
+                        <!-- Tarjetas de mecánicos inyectadas dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 TAB 5: HISTORIAL CLÍNICO VEHICULAR
+                 ========================================== -->
+            <div class="tab-pane fade" id="tab-historial" role="tabpanel">
+                <div class="card border-0 shadow-sm rounded-3 p-4 bg-white">
+                    <h4 class="fw-bold mb-1"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Historial Clínico de Mantenimientos &amp; Reparaciones</h4>
+                    <p class="text-muted small mb-4">Ingrese la placa del automóvil para consultar todas las intervenciones, fechas, repuestos y costos asociados.</p>
+
+                    <div class="input-group mb-4" style="max-width: 450px;">
+                        <span class="input-group-text bg-dark text-white fw-bold"><i class="fa-solid fa-car-rear me-1"></i> PLACA</span>
+                        <input type="text" id="inputHistorialPlaca" class="form-control text-uppercase fw-bold" placeholder="Ej: V7A-456" maxlength="15">
+                        <button class="btn btn-primary fw-semibold" onclick="consultarHistorialVehicular()">
+                            <i class="fa-solid fa-magnifying-glass"></i> Consultar
+                        </button>
+                    </div>
+
+                    <div id="resultadoHistorialContainer" class="d-none">
+                        <div class="alert alert-info py-2 px-3 d-flex align-items-center justify-content-between mb-4">
+                            <span class="fw-bold"><i class="fa-solid fa-car me-2"></i>Vehículo: <span id="historialPlacaBadge" class="badge bg-dark ms-1">---</span></span>
+                            <span id="historialTotalOts" class="badge bg-primary">0 OTs encontradas</span>
+                        </div>
+
+                        <div class="timeline" id="historialTimeline">
+                            <!-- OTs del historial inyectadas -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- /tab-content -->
+
+    </div> <!-- /container-fluid -->
+
+    <!-- ==========================================
+         MODALES DE OPERACIÓN
+         ========================================== -->
+
+    <!-- Modal 1: Nueva Orden de Trabajo -->
+    <div class="modal fade" id="modalNuevaOT" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-plus-circle me-2"></i>Apertura de Orden de Trabajo (Check-in)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formNuevaOT" onsubmit="guardarNuevaOT(event)">
+                        <div class="row g-3">
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fw-bold">Vehículo a Ingresar *</label>
+                                <select id="otSelectVehiculo" class="form-select" required>
+                                    <option value="">Seleccione vehículo...</option>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label class="form-label fw-bold">Fecha Estimada de Entrega</label>
+                                <input type="datetime-local" id="otFechaEstimada" class="form-control">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Falla o Motivo de Ingreso Reportado *</label>
+                                <textarea id="otFallaReportada" class="form-control" rows="3" placeholder="Ej: Ruido al frenar, cambio de aceite 50,000 km, vibración en dirección..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Observaciones / Pertenencias</label>
+                                <input type="text" id="otObservaciones" class="form-control" placeholder="Ej: Llave de repuesto en guantera, cuarto de tanque de combustible">
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary fw-bold px-4">
+                                <i class="fa-solid fa-check"></i> Abrir Orden
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Scripts Bootstrap, Vendor y Lógica JS -->
+    <!-- Modal 2: Asignar Mecánico -->
+    <div class="modal fade" id="modalAsignarMecanico" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-gear me-2"></i>Asignar Mecánico Técnico</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formAsignarMecanico" onsubmit="guardarAsignacionMecanico(event)">
+                        <input type="hidden" id="asignarOtId">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mecánico Técnico Responsable *</label>
+                            <select id="selectMecanicoResponsable" class="form-select" required>
+                                <option value="">Seleccione mecánico activo...</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Diagnóstico Preliminar</label>
+                            <textarea id="asignarDiagnosticoInicial" class="form-control" rows="3" placeholder="Evaluación visual y confirmación del problema..."></textarea>
+                        </div>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary fw-bold">Asignar Técnico</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Agregar Servicio de Mano de Obra -->
+    <div class="modal fade" id="modalAgregarServicio" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-wrench me-2"></i>Cargar Mano de Obra / Servicio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formAgregarServicio" onsubmit="guardarServicioManoObra(event)">
+                        <input type="hidden" id="servicioOtId">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Descripción del Trabajo *</label>
+                            <input type="text" id="servicioDescripcion" class="form-control" placeholder="Ej: Afinamiento electrónico, purgado de frenos, escaneo..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Costo de Mano de Obra (S/) *</label>
+                            <input type="number" step="0.50" min="0" id="servicioCosto" class="form-control" placeholder="0.00" required>
+                        </div>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary fw-bold">Cargar a la Orden</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Agregar Repuesto a la OT -->
+    <div class="modal fade" id="modalAgregarRepuesto" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-boxes-packing me-2"></i>Consumir Repuesto de Almacén</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formAgregarRepuesto" onsubmit="guardarRepuestoEnOT(event)">
+                        <input type="hidden" id="repuestoOtId">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Repuesto del Catálogo *</label>
+                            <select id="selectRepuestoCatalogo" class="form-select" onchange="actualizarInfoRepuestoSeleccionado()" required>
+                                <option value="">Seleccione pieza...</option>
+                            </select>
+                            <div id="infoStockRepuesto" class="form-text mt-1 text-primary fw-semibold"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Cantidad a Consumir *</label>
+                            <input type="number" min="1" id="repuestoCantidad" class="form-control" value="1" required>
+                        </div>
+                        <div class="alert alert-warning py-2 small mb-3">
+                            <i class="fa-solid fa-info-circle me-1"></i> El stock se descontará automáticamente del almacén en tiempo real.
+                        </div>
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary fw-bold">Cargar Repuesto</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: Ficha Detallada / Liquidación de OT -->
+    <div class="modal fade" id="modalDetalleOT" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <div class="d-flex align-items-center gap-2">
+                        <h5 class="modal-title fw-bold mb-0">Orden de Trabajo: <span id="detCodigoOT" class="text-info">---</span></h5>
+                        <span id="detEstadoBadge" class="badge bg-primary">---</span>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <!-- Ficha Resumen -->
+                    <div class="row g-3 mb-4 p-3 bg-light rounded-3 border">
+                        <div class="col-6 col-md-3">
+                            <span class="text-muted small d-block">Vehículo / Placa</span>
+                            <span class="badge-placa" id="detPlaca">---</span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <span class="text-muted small d-block">Cliente</span>
+                            <span class="fw-bold text-dark" id="detCliente">---</span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <span class="text-muted small d-block">Mecánico Técnico</span>
+                            <span class="fw-semibold text-primary" id="detMecanico">Sin asignar</span>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <span class="text-muted small d-block">Fecha Ingreso</span>
+                            <span class="small" id="detFechaIngreso">---</span>
+                        </div>
+                        <div class="col-12">
+                            <span class="text-muted small d-block">Motivo / Falla Reportada</span>
+                            <p class="mb-0 small fw-semibold text-dark" id="detFalla">---</p>
+                        </div>
+                        <div class="col-12" id="detDiagnosticoBox">
+                            <span class="text-muted small d-block">Diagnóstico Técnico</span>
+                            <p class="mb-0 small text-secondary" id="detDiagnostico">---</p>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Servicios de Mano de Obra -->
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-2"><i class="fa-solid fa-wrench text-primary me-2"></i>Mano de Obra &amp; Servicios</h6>
+                    <table class="table table-sm align-middle mb-3">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Descripción</th>
+                                <th class="text-end" style="width: 120px;">Costo (S/)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detTbodyServicios">
+                            <tr><td colspan="2" class="text-muted small">Sin servicios registrados</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th class="text-end">Subtotal Mano de Obra:</th>
+                                <th class="text-end text-primary" id="detSubtotalManoObra">S/ 0.00</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <!-- Tabla de Repuestos Usados -->
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-2"><i class="fa-solid fa-boxes-stacked text-success me-2"></i>Repuestos &amp; Materiales Consumidos</h6>
+                    <table class="table table-sm align-middle mb-4">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Repuesto</th>
+                                <th class="text-center" style="width: 80px;">Cant.</th>
+                                <th class="text-end" style="width: 110px;">P. Unit (S/)</th>
+                                <th class="text-end" style="width: 120px;">Subtotal (S/)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detTbodyRepuestos">
+                            <tr><td colspan="4" class="text-muted small">Sin repuestos consumidos</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="3" class="text-end">Subtotal Repuestos:</th>
+                                <th class="text-end text-success" id="detSubtotalRepuestos">S/ 0.00</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <!-- Resumen Total Facturable -->
+                    <div class="d-flex align-items-center justify-content-between p-3 bg-dark text-white rounded-3 mb-4">
+                        <span class="fs-5 fw-bold"><i class="fa-solid fa-calculator me-2 text-warning"></i>TOTAL DE LA ORDEN:</span>
+                        <span class="fs-3 fw-bold text-warning" id="detCostoTotal">S/ 0.00</span>
+                    </div>
+
+                    <!-- Botones de Acción de Estado -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2" id="detBotonesAccion">
+                        <!-- Botones de acción dinámicos -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 6: Registrar Nuevo Vehículo -->
+    <div class="modal fade" id="modalNuevoVehiculo" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-car me-2"></i>Registrar Vehículo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formNuevoVehiculo" onsubmit="guardarNuevoVehiculo(event)">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Placa *</label>
+                                <input type="text" id="vehPlaca" class="form-control text-uppercase" placeholder="V7A-123" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Marca *</label>
+                                <input type="text" id="vehMarca" class="form-control" placeholder="Toyota" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Modelo *</label>
+                                <input type="text" id="vehModelo" class="form-control" placeholder="Corolla" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Año</label>
+                                <input type="number" id="vehAnio" class="form-control" placeholder="2022">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Kilometraje *</label>
+                                <input type="number" id="vehKm" class="form-control" placeholder="45000" min="0" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Color</label>
+                                <input type="text" id="vehColor" class="form-control" placeholder="Plata">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Número VIN</label>
+                                <input type="text" id="vehVin" class="form-control" placeholder="8AJBA3CD8E...">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Cliente Propietario *</label>
+                                <select id="vehSelectCliente" class="form-select" required>
+                                    <option value="">Seleccione cliente...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary fw-bold">Guardar Vehículo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 7: Registrar Cliente -->
+    <div class="modal fade" id="modalNuevoCliente" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i>Registrar Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formNuevoCliente" onsubmit="guardarNuevoCliente(event)">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-bold">DNI o RUC *</label>
+                                <input type="text" id="cliDni" class="form-control" placeholder="72114455 o 2060..." required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Nombres *</label>
+                                <input type="text" id="cliNombre" class="form-control" placeholder="Carlos" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Apellidos</label>
+                                <input type="text" id="cliApellido" class="form-control" placeholder="Pérez">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Teléfono</label>
+                                <input type="text" id="cliTelefono" class="form-control" placeholder="954123456">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Email</label>
+                                <input type="email" id="cliEmail" class="form-control" placeholder="cliente@gmail.com">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Dirección</label>
+                                <input type="text" id="cliDireccion" class="form-control" placeholder="Av. Principal 123, Arequipa">
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary fw-bold">Guardar Cliente</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 8: Registrar Nuevo Repuesto -->
+    <div class="modal fade" id="modalNuevoRepuesto" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-boxes-stacked me-2"></i>Registrar Repuesto en Almacén</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formNuevoRepuesto" onsubmit="guardarNuevoRepuesto(event)">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Código OEM</label>
+                                <input type="text" id="repCodigo" class="form-control text-uppercase" placeholder="FO-101">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Categoría *</label>
+                                <select id="repCategoria" class="form-select" required>
+                                    <option value="FILTROS">Filtros</option>
+                                    <option value="LUBRICANTES_FLUIDOS">Lubricantes &amp; Fluidos</option>
+                                    <option value="FRENOS">Frenos &amp; Pastillas</option>
+                                    <option value="MOTOR">Motor &amp; Encendido</option>
+                                    <option value="SUSPENSION_DIRECCION">Suspensión &amp; Dirección</option>
+                                    <option value="ELECTRICO_ILUMINACION">Eléctrico &amp; Iluminación</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Nombre del Repuesto *</label>
+                                <input type="text" id="repNombre" class="form-control" placeholder="Filtro de Aceite Hilux" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Marca</label>
+                                <input type="text" id="repMarca" class="form-control" placeholder="Toyota Genuine">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Ubicación en Almacén</label>
+                                <input type="text" id="repUbicacion" class="form-control" placeholder="Estante A-1">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Stock Inicial *</label>
+                                <input type="number" id="repStock" class="form-control" value="10" min="0" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Stock Mínimo (Alerta) *</label>
+                                <input type="number" id="repStockMin" class="form-control" value="3" min="1" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Precio Venta (S/) *</label>
+                                <input type="number" step="0.50" id="repPrecio" class="form-control" placeholder="45.00" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Costo Compra (S/)</label>
+                                <input type="number" step="0.50" id="repCosto" class="form-control" placeholder="25.00">
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary fw-bold">Guardar en Catálogo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 9: Reabastecer Stock -->
+    <div class="modal fade" id="modalReabastecerStock" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-arrow-down-up-across-line me-2"></i>Ingreso de Stock</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <form id="formReabastecer" onsubmit="guardarReabastecimiento(event)">
+                        <input type="hidden" id="reabastecerRepuestoId">
+                        <p class="small text-muted mb-2">Repuesto: <strong id="reabastecerNombre">---</strong></p>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Cantidad a Ingresar *</label>
+                            <input type="number" min="1" id="reabastecerCantidad" class="form-control" value="5" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold">
+                            <i class="fa-solid fa-plus me-1"></i> Confirmar Ingreso
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 10: Registrar Mecánico -->
+    <div class="modal fade" id="modalNuevoMecanico" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i>Registrar Mecánico Técnico</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formNuevoMecanico" onsubmit="guardarNuevoMecanico(event)">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Nombres *</label>
+                                <input type="text" id="mecNombre" class="form-control" placeholder="Carlos Alberto" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Apellidos *</label>
+                                <input type="text" id="mecApellido" class="form-control" placeholder="Quispe" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold">Especialidad Técnica *</label>
+                                <select id="mecEspecialidad" class="form-select" required>
+                                    <option value="MOTOR_GASOLINA">Motores Gasolina &amp; Afinamiento</option>
+                                    <option value="MOTOR_DIESEL">Sistemas Diésel &amp; Inyección Common Rail</option>
+                                    <option value="FRENOS_SUSPENSION">Frenos, Dirección &amp; Suspensión</option>
+                                    <option value="SISTEMA_ELECTRICO">Electricidad Automotriz &amp; Escáner</option>
+                                    <option value="TRANSMISION">Transmisión &amp; Embragues</option>
+                                    <option value="MECANICA_GENERAL">Mecánica Rápida &amp; Mantenimiento</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Teléfono</label>
+                                <input type="text" id="mecTelefono" class="form-control" placeholder="951753852">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Email</label>
+                                <input type="email" id="mecEmail" class="form-control" placeholder="carlos@autofix.pe">
+                            </div>
+                        </div>
+                        <div class="text-end mt-4">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary fw-bold">Registrar Técnico</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts Bootstrap 5.3 & App JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="vendor/lucide.min.js"></script>
-    <script src="vendor/brackets-viewer.min.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

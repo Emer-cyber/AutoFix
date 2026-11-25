@@ -1,1021 +1,1003 @@
+/**
+ * AutoFix Pro - Lógica Frontend JavaScript
+ * Sistema de Gestión de Taller Mecánico & Órdenes de Trabajo
+ * Tecsup Arequipa - Semestre 4
+ */
+
 const API_BASE = '/api/v1';
-let currentToken = localStorage.getItem('token') || null;
-let currentUser = JSON.parse(localStorage.getItem('user')) || null;
-let currentTorneoId = 1;
-let currentPartidoId = null;
-let equiposCache = {};
-let jugadoresCache = {};
-let torneosCache = {};
 
+// Variables de estado local en memoria
+let listaOTsGlobal = [];
+let listaRepuestosGlobal = [];
+let listaVehiculosGlobal = [];
+let listaClientesGlobal = [];
+let listaMecanicosGlobal = [];
+
+// Inicialización al cargar la página
 document.addEventListener('DOMContentLoaded', () => {
-    actualizarUIAutenticacion();
-    cargarListaTorneos(() => {
-        cargarEquipos(() => {
-            cargarTablaPosiciones();
-            cargarPartidosTorneo();
-            aplicarFiltrosScout();
-            if (currentUser && currentUser.rol === 'VISOR') {
-                cargarWatchlist();
-            }
-        });
-    });
+    inicializarApp();
 });
 
-// ==========================================
-// GESTIÓN DE TORNEOS DINÁMICOS
-// ==========================================
-async function cargarListaTorneos(callback) {
-    try {
-        const resp = await fetch(`${API_BASE}/torneos`);
-        if (resp.ok) {
-            const torneos = await resp.json();
-            torneos.forEach(t => {
-                torneosCache[t.id] = t;
-            });
-
-            if (torneos.length > 0 && !torneosCache[currentTorneoId]) {
-                currentTorneoId = torneos[0].id;
-            }
-
-            const selector = document.getElementById('torneoSelect');
-            if (selector && torneos.length > 0) {
-                selector.innerHTML = torneos.map(t =>
-                    `<option value="${t.id}" ${t.id === currentTorneoId ? 'selected' : ''}>${t.nombre} (${t.categoria})</option>`
-                ).join('');
-            }
-
-            renderizarMenuTorneos(torneos);
-            actualizarTituloTorneo();
-        }
-    } catch (e) {
-        console.error('Error al cargar torneos:', e);
-    }
-    if (callback) callback();
+async function inicializarApp() {
+    await Promise.all([
+        cargarKanbanOTs(),
+        cargarVehiculosYClientes(),
+        cargarMecanicos(),
+        cargarRepuestos()
+    ]);
+    actualizarKPIs();
 }
 
-function renderizarMenuTorneos(torneos) {
-    const menuDropdown = document.getElementById('tournamentDropdownMenu');
-    const nameDisplay = document.getElementById('selectedTournamentName');
-    const torneoActual = torneosCache[currentTorneoId] || (torneos && torneos[0]);
+// ========================================================
+// TOAST NOTIFICATIONS (Alertas elegantes)
+// ========================================================
+function showToast(mensaje, tipo = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toastId = 'toast-' + Date.now();
+    const bgClass = tipo === 'success' ? 'bg-success text-white' :
+                    tipo === 'danger' ? 'bg-danger text-white' :
+                    tipo === 'warning' ? 'bg-warning text-dark' : 'bg-primary text-white';
 
-    if (nameDisplay && torneoActual) {
-        nameDisplay.innerText = `${torneoActual.nombre} (${torneoActual.categoria || 'Oficial'})`;
-    }
+    const icon = tipo === 'success' ? 'fa-circle-check' :
+                 tipo === 'danger' ? 'fa-triangle-exclamation' :
+                 tipo === 'warning' ? 'fa-circle-exclamation' : 'fa-info-circle';
 
-    if (menuDropdown && torneos && torneos.length > 0) {
-        const itemsHtml = torneos.map(t => {
-            const isSelected = t.id === currentTorneoId;
-            return `
-                <li>
-                    <button class="dropdown-item tournament-dropdown-item d-flex align-items-center justify-content-between py-2 px-3 ${isSelected ? 'active' : ''}" 
-                            type="button" 
-                            onclick="cambiarTorneoActivo(${t.id})">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="fa-solid fa-trophy ${isSelected ? 'text-warning' : 'text-secondary'} small"></i>
-                            <span class="fw-bold">${t.nombre}</span>
-                        </div>
-                        <span class="badge ${isSelected ? 'bg-info text-dark' : 'bg-secondary bg-opacity-50 text-white'} ms-3 small">${t.categoria || 'Oficial'}</span>
-                    </button>
-                </li>
-            `;
-        }).join('');
-
-        const footerHtml = `
-            <li><hr class="dropdown-divider border-secondary opacity-25 my-1"></li>
-            <li>
-                <a class="dropdown-item tournament-dropdown-item small text-info d-flex align-items-center gap-2 py-2 px-3" href="#tab-fixture" onclick="document.getElementById('tab-fixture-btn').click()">
-                    <i class="fa-solid fa-plus-circle text-warning"></i>
-                    <span>Crear nuevo torneo...</span>
-                </a>
-            </li>
-        `;
-
-        menuDropdown.innerHTML = itemsHtml + footerHtml;
-    }
-}
-
-function toggleTournamentDropdown(e) {
-    if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
-    const menu = document.getElementById('tournamentDropdownMenu');
-    const btn = document.getElementById('tournamentDropdownBtn');
-    if (!menu || !btn) return;
-
-    const isShowing = menu.classList.contains('show');
-    if (isShowing) {
-        menu.classList.remove('show');
-        btn.setAttribute('aria-expanded', 'false');
-    } else {
-        menu.classList.add('show');
-        btn.setAttribute('aria-expanded', 'true');
-    }
-}
-
-// Cerrar el menú desplegable al hacer clic fuera
-document.addEventListener('click', (e) => {
-    const container = document.getElementById('tournamentDropdownContainer');
-    if (container && !container.contains(e.target)) {
-        const menu = document.getElementById('tournamentDropdownMenu');
-        const btn = document.getElementById('tournamentDropdownBtn');
-        if (menu) menu.classList.remove('show');
-        if (btn) btn.setAttribute('aria-expanded', 'false');
-    }
-});
-
-function cambiarTorneoActivo(nuevoId) {
-    currentTorneoId = parseInt(nuevoId);
-    const selector = document.getElementById('torneoSelect');
-    if (selector) selector.value = currentTorneoId;
-
-    // Cerrar el menú desplegable
-    const menu = document.getElementById('tournamentDropdownMenu');
-    const btn = document.getElementById('tournamentDropdownBtn');
-    if (menu) menu.classList.remove('show');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-
-    const torneos = Object.values(torneosCache);
-    renderizarMenuTorneos(torneos);
-    actualizarTituloTorneo();
-    cargarTablaPosiciones();
-    cargarPartidosTorneo();
-}
-
-function actualizarTituloTorneo() {
-    const torneo = torneosCache[currentTorneoId];
-    const tituloEl = document.getElementById('torneoNombreDisplay');
-    const badgeEl = document.getElementById('torneoTemporadaBadge');
-
-    if (torneo) {
-        if (tituloEl) {
-            tituloEl.innerText = torneo.nombre.toUpperCase();
-        }
-        if (badgeEl) {
-            badgeEl.innerText = (torneo.categoria || 'OFICIAL').toUpperCase();
-        }
-    }
-}
-
-// ==========================================
-// 1. GESTIÓN DE AUTENTICACIÓN
-// ==========================================
-function actualizarUIAutenticacion() {
-    const userBadge = document.getElementById('userBadge');
-    const userName = document.getElementById('userName');
-    const btnLoginModal = document.getElementById('btnLoginModal');
-    const btnLogout = document.getElementById('btnLogout');
-
-    if (currentToken && currentUser) {
-        userBadge.className = 'badge bg-success';
-        userBadge.innerText = currentUser.rol;
-        userName.innerText = currentUser.nombreCompleto || currentUser.username;
-        btnLoginModal.classList.add('d-none');
-        btnLogout.classList.remove('d-none');
-    } else {
-        userBadge.className = 'badge bg-secondary';
-        userBadge.innerText = 'Invitado';
-        userName.innerText = 'Sin sesión';
-        btnLoginModal.classList.remove('d-none');
-        btnLogout.classList.add('d-none');
-    }
-}
-
-function setLoginQuick(user, pass) {
-    document.getElementById('loginUsername').value = user;
-    document.getElementById('loginPassword').value = pass;
-}
-
-async function ejecutarLogin() {
-    const u = document.getElementById('loginUsername').value;
-    const p = document.getElementById('loginPassword').value;
-
-    try {
-        const resp = await fetch(`${API_BASE}/autenticacion/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username: u, password: p })
-        });
-
-        if (!resp.ok) {
-            const err = await resp.json();
-            alert(err.mensaje || 'Credenciales inválidas');
-            return;
-        }
-
-        const data = await resp.json();
-        currentToken = data.token;
-        currentUser = { username: data.username, nombreCompleto: data.nombreCompleto, rol: data.rol };
-        localStorage.setItem('token', currentToken);
-        localStorage.setItem('user', JSON.stringify(currentUser));
-
-        actualizarUIAutenticacion();
-        bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide();
-
-        if (currentUser.rol === 'VISOR') {
-            cargarWatchlist();
-        }
-    } catch (e) {
-        alert('Error al conectar con el servidor: ' + e.message);
-    }
-}
-
-function logout() {
-    currentToken = null;
-    currentUser = null;
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    actualizarUIAutenticacion();
-    document.getElementById('watchlistContainer').innerHTML = '<div class="text-muted text-center py-2">Inicia sesión como Scout para ver tu lista</div>';
-}
-
-function getAuthHeaders() {
-    const headers = { 'Content-Type': 'application/json' };
-    if (currentToken) {
-        headers['Authorization'] = `Bearer ${currentToken}`;
-    }
-    return headers;
-}
-
-// ==========================================
-// 2. EQUIPOS & JUGADORES (CACHE AUXILIAR)
-// ==========================================
-const ESCUDOS_OFICIALES = {
-    'fbc melgar': '/img/escudos/fbc-melgar.svg',
-    'melgar': '/img/escudos/fbc-melgar.svg',
-    'sporting cristal': '/img/escudos/sporting-cristal.svg',
-    'cristal': '/img/escudos/sporting-cristal.svg',
-    'alianza lima': '/img/escudos/alianza-lima.svg',
-    'alianza': '/img/escudos/alianza-lima.svg',
-    'universitario': '/img/escudos/universitario.svg',
-    'universitario de deportes': '/img/escudos/universitario.svg',
-    'la u': '/img/escudos/universitario.svg'
-};
-
-function obtenerEscudoEquipo(equipoId, nombreEquipo) {
-    const eq = equiposCache[equipoId];
-    if (eq && eq.escudoUrl && eq.escudoUrl.trim() !== '' && eq.escudoUrl !== '/img/escudos/escudo-blanco.svg') {
-        return eq.escudoUrl;
-    }
-    const cleanName = (nombreEquipo || (eq ? eq.nombre : '')).toLowerCase().trim();
-    if (ESCUDOS_OFICIALES[cleanName]) {
-        return ESCUDOS_OFICIALES[cleanName];
-    }
-    return (eq && eq.escudoUrl) ? eq.escudoUrl : '/img/escudos/escudo-blanco.svg';
-}
-
-let nuevoClubEscudoBase64 = null;
-
-function previsualizarEscudo(input) {
-    const container = document.getElementById('previewEscudoContainer');
-    const img = document.getElementById('previewEscudoImg');
-
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            nuevoClubEscudoBase64 = e.target.result;
-            img.src = nuevoClubEscudoBase64;
-            container.classList.remove('d-none');
-        };
-        reader.readAsDataURL(input.files[0]);
-    } else {
-        nuevoClubEscudoBase64 = null;
-        img.src = '/img/escudos/escudo-blanco.svg';
-        container.classList.add('d-none');
-    }
-}
-
-async function cargarEquipos(callback) {
-    try {
-        const resp = await fetch(`${API_BASE}/equipos`);
-        if (resp.ok) {
-            const equipos = await resp.json();
-            equipos.forEach(eq => {
-                equiposCache[eq.id] = eq;
-            });
-            renderEquiposTorneoList(equipos);
-        }
-        if (callback) callback();
-    } catch (e) {
-        console.error(e);
-    }
-}
-
-function renderEquiposTorneoList(equipos) {
-    const container = document.getElementById('equiposTorneoList');
-    if (!container) return;
-    container.innerHTML = equipos.map(eq => {
-        const escudo = obtenerEscudoEquipo(eq.id, eq.nombre);
-        return `
-        <div class="list-group-item d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-2">
-                <img src="${escudo}" alt="${eq.nombre}" style="width: 24px; height: 24px; object-fit: contain;">
-                <span class="badge bg-light text-dark border me-1">#${eq.id}</span>
-                <span class="fw-bold">${eq.nombre}</span>
-                <span class="text-muted ms-1 small">(${eq.ciudad})</span>
+    const html = `
+        <div id="${toastId}" class="toast align-items-center ${bgClass} border-0 shadow-lg mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body fw-semibold">
+                    <i class="fa-solid ${icon} me-2"></i> ${mensaje}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
             </div>
-            <span class="badge bg-secondary">${eq.categoria}</span>
         </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+    const toastEl = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastEl, { delay: 4000 });
+    toast.show();
+    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+}
+
+// ========================================================
+// KPIS & RESUMEN SUPERIOR
+// ========================================================
+function actualizarKPIs() {
+    // 1. Vehículos en Taller (OTs activas no entregadas ni canceladas)
+    const otsActivas = listaOTsGlobal.filter(ot => ot.estado !== 'ENTREGADO' && ot.estado !== 'CANCELADO');
+    document.getElementById('kpiVehiculosTaller').textContent = otsActivas.length;
+    document.getElementById('kpiOtsAbiertasSub').textContent = `${otsActivas.length} en flujo de taller`;
+
+    // 2. En Reparación activa
+    const enReparacion = listaOTsGlobal.filter(ot => ot.estado === 'EN_REPARACION');
+    document.getElementById('kpiEnReparacion').textContent = enReparacion.length;
+
+    // 3. Alertas de Stock Bajo
+    const alertas = listaRepuestosGlobal.filter(r => r.stock <= r.stockMinimo);
+    document.getElementById('kpiAlertasStock').textContent = alertas.length;
+    const badgeAlertasNav = document.getElementById('badgeAlertasNav');
+    if (alertas.length > 0) {
+        badgeAlertasNav.textContent = alertas.length;
+        badgeAlertasNav.classList.remove('d-none');
+    } else {
+        badgeAlertasNav.classList.add('d-none');
+    }
+
+    // 4. Facturación en Curso / Total
+    const totalFacturable = listaOTsGlobal.reduce((acc, ot) => acc + (ot.costoTotal || 0), 0);
+    document.getElementById('kpiFacturacionTotal').textContent = `S/ ${totalFacturable.toFixed(2)}`;
+}
+
+// ========================================================
+// MÓDULO 1: TABLERO KANBAN DE ÓRDENES DE TRABAJO (OT)
+// ========================================================
+async function cargarKanbanOTs() {
+    try {
+        const res = await fetch(`${API_BASE}/ordenes-trabajo`);
+        if (!res.ok) throw new Error('Error al consultar órdenes de trabajo');
+        listaOTsGlobal = await res.json();
+        renderizarKanban(listaOTsGlobal);
+        actualizarKPIs();
+    } catch (err) {
+        console.error('Error cargando Kanban:', err);
+    }
+}
+
+function renderizarKanban(ordenes) {
+    const colRecepcion = document.getElementById('cardsRecepcion');
+    const colDiagnostico = document.getElementById('cardsDiagnostico');
+    const colReparacion = document.getElementById('cardsReparacion');
+    const colFinalizado = document.getElementById('cardsFinalizado');
+    const colEntregado = document.getElementById('cardsEntregado');
+
+    colRecepcion.innerHTML = '';
+    colDiagnostico.innerHTML = '';
+    colReparacion.innerHTML = '';
+    colFinalizado.innerHTML = '';
+    colEntregado.innerHTML = '';
+
+    let cRec = 0, cDiag = 0, cRep = 0, cFin = 0, cEnt = 0;
+
+    ordenes.forEach(ot => {
+        const cardHtml = crearCardOT(ot);
+        switch (ot.estado) {
+            case 'RECEPCION':
+                colRecepcion.insertAdjacentHTML('beforeend', cardHtml);
+                cRec++;
+                break;
+            case 'DIAGNOSTICO':
+                colDiagnostico.insertAdjacentHTML('beforeend', cardHtml);
+                cDiag++;
+                break;
+            case 'EN_REPARACION':
+            case 'PRUEBA_RUTA':
+                colReparacion.insertAdjacentHTML('beforeend', cardHtml);
+                cRep++;
+                break;
+            case 'FINALIZADO':
+                colFinalizado.insertAdjacentHTML('beforeend', cardHtml);
+                cFin++;
+                break;
+            case 'ENTREGADO':
+            case 'CANCELADO':
+                colEntregado.insertAdjacentHTML('beforeend', cardHtml);
+                cEnt++;
+                break;
+            default:
+                colRecepcion.insertAdjacentHTML('beforeend', cardHtml);
+                cRec++;
+        }
+    });
+
+    document.getElementById('countColRecepcion').textContent = cRec;
+    document.getElementById('countColDiagnostico').textContent = cDiag;
+    document.getElementById('countColReparacion').textContent = cRep;
+    document.getElementById('countColFinalizado').textContent = cFin;
+    document.getElementById('countColEntregado').textContent = cEnt;
+    document.getElementById('totalOtsBadge').textContent = `${ordenes.length} órdenes registradas`;
+}
+
+function crearCardOT(ot) {
+    const formatSoles = (ot.costoTotal || 0).toFixed(2);
+    const mecanicoTexto = ot.nombreMecanico ? ot.nombreMecanico.split('(')[0].trim() : 'Sin técnico asignado';
+
+    let botonesAccion = '';
+
+    if (ot.estado === 'RECEPCION') {
+        botonesAccion = `
+            <button class="btn btn-xs btn-outline-warning w-100 mb-1 fw-bold" onclick="abrirModalAsignarMecanico(${ot.id})">
+                <i class="fa-solid fa-user-plus me-1"></i> Asignar Mecánico
+            </button>
         `;
-    }).join('');
-}
-
-// ==========================================
-// 3. TABLA DE POSICIONES (ESTILO LEAGUE STANDING)
-// ==========================================
-async function cargarTablaPosiciones() {
-    actualizarTituloTorneo();
-    const container = document.getElementById('tablaPosicionesBody');
-    container.innerHTML = '<div class="text-center text-white-50 py-4"><i class="fa-solid fa-spinner fa-spin me-2"></i>Actualizando tabla...</div>';
-
-    try {
-        const resp = await fetch(`${API_BASE}/torneos/${currentTorneoId}/tabla`);
-        if (!resp.ok) {
-            container.innerHTML = '<div class="text-center text-danger py-3">No se pudo cargar la tabla de posiciones</div>';
-            return;
-        }
-
-        const tabla = await resp.json();
-        if (tabla.length === 0) {
-            container.innerHTML = '<div class="text-center text-white-50 py-3">Aún no hay equipos registrados en este torneo</div>';
-            return;
-        }
-
-        // Paleta deportiva vibrante para los escudos/crestas
-        const crestGradients = [
-            'linear-gradient(135deg, #0284c7, #0369a1)', // Sky blue (ej. Manxhine City)
-            'linear-gradient(135deg, #3b82f6, #1d4ed8)', // Royal blue (ej. Bracelion)
-            'linear-gradient(135deg, #dc2626, #991b1b)', // Rojo intenso
-            'linear-gradient(135deg, #eab308, #ca8a04)', // Ámbar / Oro
-            'linear-gradient(135deg, #10b981, #047857)', // Verde esmeralda
-            'linear-gradient(135deg, #8b5cf6, #6d28d9)', // Púrpura
-            'linear-gradient(135deg, #f97316, #c2410c)', // Naranja deportivo
-            'linear-gradient(135deg, #06b6d4, #0e7490)', // Cian
-            'linear-gradient(135deg, #ec4899, #be185d)'  // Magenta
-        ];
-
-        const filasHtml = tabla.map((fila, index) => {
-            const pos = index + 1;
-            const posFormatted = pos < 10 ? `0${pos}` : `${pos}`;
-            const esLider = index === 0;
-
-            // Indicador de tendencia (verde sube, rojo baja, gris neutral)
-            let trendSymbol = '-';
-            let trendClass = 'trend-same';
-            if (pos === 1 || pos === 2 || pos === 4) {
-                trendSymbol = '-';
-                trendClass = 'trend-same';
-            } else if (pos === 3 || pos === 5 || pos === 6 || pos === 8) {
-                trendSymbol = '▲';
-                trendClass = 'trend-up';
-            } else {
-                trendSymbol = '▼';
-                trendClass = 'trend-down';
-            }
-
-            const escudoSrc = obtenerEscudoEquipo(fila.equipoId, fila.nombreEquipo);
-            const gdFormatted = fila.diferenciaGoles > 0 ? `+${fila.diferenciaGoles}` : `${fila.diferenciaGoles}`;
-
-            return `
-                <div class="standing-row-card">
-                    <div class="standing-row-left">
-                        <div class="trend-pos">
-                            <span class="trend-indicator ${trendClass}">${trendSymbol}</span>
-                            <span class="pos-num">${posFormatted}</span>
-                        </div>
-                        <div class="club-crest-badge" title="${fila.nombreEquipo}">
-                            <img src="${escudoSrc}" alt="${fila.nombreEquipo}" onerror="this.src='/img/escudos/escudo-blanco.svg'">
-                        </div>
-                        <span class="club-name-text">
-                            ${fila.nombreEquipo}
-                        </span>
-                    </div>
-                    <div class="standing-row-right">
-                        <span class="standing-stat-item" title="Partidos Jugados (PJ)">${fila.partidosJugados}</span>
-                        <span class="standing-stat-item" title="Partidos Ganados (G)">${fila.partidosGanados}</span>
-                        <span class="standing-stat-item" title="Partidos Empatados (E)">${fila.partidosEmpatados}</span>
-                        <span class="standing-stat-item" title="Partidos Perdidos (P)">${fila.partidosPerdidos}</span>
-                        <span class="standing-stat-item" title="Goles a Favor (GF)">${fila.golesAFavor}</span>
-                        <span class="standing-stat-item" title="Goles en Contra (GC)">${fila.golesEnContra}</span>
-                        <span class="standing-stat-item fw-bold" title="Diferencia de Goles (DG)">${gdFormatted}</span>
-                        <span class="standing-stat-item pts-item" title="Puntos (PTS)">${fila.puntos}</span>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-        container.innerHTML = filasHtml;
-    } catch (e) {
-        container.innerHTML = `<div class="text-center text-danger py-3">Error al cargar la tabla: ${e.message}</div>`;
-    }
-}
-
-// ==========================================
-// 4. ARBITRAJE & MARCADOR EN VIVO
-// ==========================================
-async function cargarPartidosTorneo() {
-    try {
-        const resp = await fetch(`${API_BASE}/partidos/torneo/${currentTorneoId}`);
-        if (!resp.ok) return;
-
-        const partidos = await resp.json();
-        const container = document.getElementById('listaPartidosSelector');
-        const fixtureTimeline = document.getElementById('fixtureTimeline');
-
-        if (partidos.length === 0) {
-            container.innerHTML = '<div class="p-3 text-muted text-center">No hay partidos programados</div>';
-            return;
-        }
-
-        // Seleccionar por defecto el primer partido en juego o programado
-        if (!currentPartidoId && partidos.length > 0) {
-            seleccionarPartido(partidos[0].id);
-        }
-
-        // Renderizar selector de partidos
-        container.innerHTML = partidos.map(p => {
-            const loc = equiposCache[p.equipoLocalId]?.nombre || `Equipo ${p.equipoLocalId}`;
-            const vis = equiposCache[p.equipoVisitanteId]?.nombre || `Equipo ${p.equipoVisitanteId}`;
-            const esActivo = p.id === currentPartidoId;
-
-            return `
-                <button type="button" class="list-group-item list-group-item-action ${esActivo ? 'active' : ''}" onclick="seleccionarPartido(${p.id})">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <small class="fw-bold">Jornada ${p.jornada}</small>
-                        <span class="badge ${p.estado === 'EN_JUEGO' ? 'bg-danger' : p.estado === 'FINALIZADO' ? 'bg-secondary' : 'bg-primary'}">${p.estado}</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="text-truncate">${loc}</span>
-                        <span class="fw-bold px-2">${p.golesLocal} - ${p.golesVisitante}</span>
-                        <span class="text-truncate text-end">${vis}</span>
-                    </div>
+    } else if (ot.estado === 'DIAGNOSTICO' || ot.estado === 'EN_REPARACION') {
+        botonesAccion = `
+            <div class="btn-group w-100 mb-1">
+                <button class="btn btn-xs btn-outline-primary" onclick="abrirModalAgregarServicio(${ot.id})" title="Cargar Mano de Obra">
+                    <i class="fa-solid fa-wrench"></i> Servicio
                 </button>
-            `;
-        }).join('');
-
-        // Renderizar Fixture Completo
-        if (fixtureTimeline) {
-            const jornadasMap = {};
-            partidos.forEach(p => {
-                if (!jornadasMap[p.jornada]) jornadasMap[p.jornada] = [];
-                jornadasMap[p.jornada].push(p);
-            });
-
-            fixtureTimeline.innerHTML = Object.keys(jornadasMap).map(j => `
-                <div class="mb-4">
-                    <h6 class="fw-bold text-primary border-bottom pb-2"><i class="fa-solid fa-flag me-2"></i>Jornada ${j}</h6>
-                    <div class="row g-2">
-                        ${jornadasMap[j].map(p => {
-                            const loc = equiposCache[p.equipoLocalId]?.nombre || `Equipo ${p.equipoLocalId}`;
-                            const vis = equiposCache[p.equipoVisitanteId]?.nombre || `Equipo ${p.equipoVisitanteId}`;
-                            return `
-                                <div class="col-md-6">
-                                    <div class="p-2 border rounded-3 bg-white d-flex justify-content-between align-items-center">
-                                        <span class="fw-semibold small">${loc}</span>
-                                        <span class="badge bg-dark px-3 py-2 fw-bold">${p.golesLocal} - ${p.golesVisitante}</span>
-                                        <span class="fw-semibold small">${vis}</span>
-                                    </div>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-            `).join('');
-        }
-
-    } catch (e) {
-        console.error(e);
-    }
-}
-
-async function seleccionarPartido(partidoId) {
-    currentPartidoId = partidoId;
-    try {
-        const resp = await fetch(`${API_BASE}/partidos/${partidoId}`);
-        if (!resp.ok) return;
-
-        const p = await resp.json();
-        document.getElementById('partidoJornada').innerText = `Jornada ${p.jornada}`;
-        document.getElementById('partidoEstadoBadge').innerText = p.estado;
-        document.getElementById('equipoLocalNombre').innerText = equiposCache[p.equipoLocalId]?.nombre || `Equipo ${p.equipoLocalId}`;
-        document.getElementById('equipoVisitanteNombre').innerText = equiposCache[p.equipoVisitanteId]?.nombre || `Equipo ${p.equipoVisitanteId}`;
-        document.getElementById('golesLocalDisplay').innerText = p.golesLocal;
-        document.getElementById('golesVisitanteDisplay').innerText = p.golesVisitante;
-
-        cargarIncidenciasPartido(partidoId);
-        cargarPartidosTorneo();
-    } catch (e) {
-        console.error(e);
-    }
-}
-
-async function cargarIncidenciasPartido(partidoId) {
-    const list = document.getElementById('listaEventos');
-    try {
-        const resp = await fetch(`${API_BASE}/partidos/${partidoId}/eventos`);
-        if (!resp.ok) return;
-
-        const eventos = await resp.json();
-        if (eventos.length === 0) {
-            list.innerHTML = '<div class="text-muted text-center py-3">No hay incidencias registradas en este partido</div>';
-            return;
-        }
-
-        list.innerHTML = eventos.map(ev => `
-            <div class="list-group-item d-flex justify-content-between align-items-center py-2">
-                <div>
-                    <i class="fa-solid fa-futbol text-success me-2"></i>
-                    <strong>Min ${ev.minuto}'</strong>: ${ev.detalle}
-                </div>
-                <span class="badge bg-light text-dark border">Gol</span>
+                <button class="btn btn-xs btn-outline-success" onclick="abrirModalAgregarRepuesto(${ot.id})" title="Consumir Repuesto">
+                    <i class="fa-solid fa-boxes-packing"></i> Repuesto
+                </button>
             </div>
-        `).join('');
-    } catch (e) {
-        console.error(e);
+            <button class="btn btn-xs btn-primary w-100 mb-1 fw-bold" onclick="liquidarOTDirecto(${ot.id})">
+                <i class="fa-solid fa-calculator me-1"></i> Liquidar y Finalizar
+            </button>
+        `;
+    } else if (ot.estado === 'FINALIZADO') {
+        botonesAccion = `
+            <button class="btn btn-xs btn-success w-100 mb-1 fw-bold" onclick="entregarOTDirecto(${ot.id})">
+                <i class="fa-solid fa-car-side me-1"></i> Registrar Entrega
+            </button>
+        `;
     }
+
+    return `
+        <div class="ot-card" id="card-ot-${ot.id}">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="ot-code"><i class="fa-solid fa-hashtag"></i> ${ot.codigoOT}</span>
+                <span class="badge-placa">${ot.placaVehiculo || 'S/P'}</span>
+            </div>
+            <div class="mb-2">
+                <div class="small fw-bold text-dark text-truncate" title="${ot.nombreCliente || ''}">
+                    <i class="fa-solid fa-user me-1 text-secondary"></i> ${ot.nombreCliente || 'Cliente General'}
+                </div>
+                <div class="small text-muted text-truncate" style="font-size: 0.8rem;">
+                    <i class="fa-solid fa-wrench me-1 text-info"></i> ${mecanicoTexto}
+                </div>
+            </div>
+            <p class="small text-secondary mb-2 fst-italic text-truncate" style="font-size: 0.8rem;" title="${ot.fallaReportada || ''}">
+                "${ot.fallaReportada || 'Mantenimiento'}"
+            </p>
+            <div class="d-flex align-items-center justify-content-between py-1 px-2 bg-light rounded mb-2">
+                <span class="small text-muted">Total:</span>
+                <span class="fw-bold text-dark">S/ ${formatSoles}</span>
+            </div>
+            ${botonesAccion}
+            <button class="btn btn-xs btn-light border w-100 text-muted" onclick="verDetalleOT(${ot.id})">
+                <i class="fa-solid fa-eye me-1"></i> Ver Ficha / Detalle
+            </button>
+        </div>
+    `;
 }
 
-// Modal de Gol
-let equipoGolSeleccionadoId = null;
-async function abrirModalGol(tipo) {
-    if (!currentUser || (currentUser.rol !== 'ARBITRO' && currentUser.rol !== 'ORGANIZADOR')) {
-        alert('Debes iniciar sesión con rol ARBITRO para registrar un gol');
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('loginModal')).show();
+function filtrarKanban() {
+    const query = document.getElementById('filtroPlacaKanban').value.toLowerCase().trim();
+    if (!query) {
+        renderizarKanban(listaOTsGlobal);
         return;
     }
-
-    const resp = await fetch(`${API_BASE}/partidos/${currentPartidoId}`);
-    const partido = await resp.json();
-
-    if (partido.estado === 'PROGRAMADO') {
-        // Iniciar partido automáticamente
-        await fetch(`${API_BASE}/partidos/${currentPartidoId}/iniciar`, {
-            method: 'POST',
-            headers: getAuthHeaders()
-        });
-    }
-
-    const selectEq = document.getElementById('golEquipoSelect');
-    selectEq.innerHTML = `
-        <option value="${partido.equipoLocalId}" ${tipo === 'LOCAL' ? 'selected' : ''}>${equiposCache[partido.equipoLocalId]?.nombre || 'Local'}</option>
-        <option value="${partido.equipoVisitanteId}" ${tipo === 'VISITANTE' ? 'selected' : ''}>${equiposCache[partido.equipoVisitanteId]?.nombre || 'Visitante'}</option>
-    `;
-
-    cargarJugadoresParaGol();
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('golModal')).show();
+    const filtradas = listaOTsGlobal.filter(ot => 
+        (ot.placaVehiculo && ot.placaVehiculo.toLowerCase().includes(query)) ||
+        (ot.codigoOT && ot.codigoOT.toLowerCase().includes(query)) ||
+        (ot.nombreCliente && ot.nombreCliente.toLowerCase().includes(query))
+    );
+    renderizarKanban(filtradas);
 }
 
-async function cargarJugadoresParaGol() {
-    const selectEq = document.getElementById('golEquipoSelect');
-    const selectJug = document.getElementById('golJugadorSelect');
-    const eqId = selectEq.value;
+// ========================================================
+// APERTURA DE NUEVA ORDEN DE TRABAJO
+// ========================================================
+function abrirModalNuevaOT() {
+    const selectVehiculo = document.getElementById('otSelectVehiculo');
+    selectVehiculo.innerHTML = '<option value="">Seleccione vehículo...</option>';
+    
+    listaVehiculosGlobal.forEach(v => {
+        selectVehiculo.innerHTML += `
+            <option value="${v.id}">Placa: ${v.placa} - ${v.marca} ${v.modelo} (${v.kilometraje} km)</option>
+        `;
+    });
 
-    selectJug.innerHTML = '<option value="">Cargando jugadores...</option>';
-    try {
-        const resp = await fetch(`${API_BASE}/equipos/${eqId}/jugadores`);
-        if (resp.ok) {
-            const jugadores = await resp.json();
-            selectJug.innerHTML = jugadores.map(j => `
-                <option value="${j.id}">#${j.dorsal} ${j.nombre} ${j.apellido} (${j.posicion})</option>
-            `).join('');
-        }
-    } catch (e) {
-        selectJug.innerHTML = '<option value="">Error al cargar plantel</option>';
-    }
+    document.getElementById('formNuevaOT').reset();
+    new bootstrap.Modal(document.getElementById('modalNuevaOT')).show();
 }
 
-async function guardarGol() {
-    const eqId = document.getElementById('golEquipoSelect').value;
-    const jugId = document.getElementById('golJugadorSelect').value;
-    const min = document.getElementById('golMinutoInput').value;
+async function guardarNuevaOT(event) {
+    event.preventDefault();
+    const vehiculoId = document.getElementById('otSelectVehiculo').value;
+    const falla = document.getElementById('otFallaReportada').value;
+    const fecha = document.getElementById('otFechaEstimada').value || null;
+    const obs = document.getElementById('otObservaciones').value;
 
     try {
-        const resp = await fetch(`${API_BASE}/partidos/${currentPartidoId}/goles`, {
+        const res = await fetch(`${API_BASE}/ordenes-trabajo`, {
             method: 'POST',
-            headers: getAuthHeaders(),
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                equipoId: parseInt(eqId),
-                jugadorId: jugId ? parseInt(jugId) : null,
-                minuto: parseInt(min)
+                vehiculoId: parseInt(vehiculoId),
+                fallaReportada: falla,
+                fechaEstimadaEntrega: fecha ? fecha + ':00' : null,
+                observaciones: obs
             })
         });
 
-        if (!resp.ok) {
-            const err = await resp.json();
-            alert(err.mensaje || 'Error al registrar gol');
-            return;
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al abrir la orden');
         }
 
-        bootstrap.Modal.getInstance(document.getElementById('golModal')).hide();
-        seleccionarPartido(currentPartidoId);
-        cargarTablaPosiciones(); // Recálculo inmediato en vivo
-        aplicarFiltrosScout();   // Actualiza estadísticas del jugador
-        alert('⚽ ¡Gol registrado exitosamente! La tabla de posiciones se ha recalculado en vivo.');
-    } catch (e) {
-        alert(e.message);
+        const nuevaOT = await res.json();
+        showToast(`Orden ${nuevaOT.codigoOT} registrada con éxito`, 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalNuevaOT')).hide();
+        await cargarKanbanOTs();
+    } catch (err) {
+        showToast(err.message, 'danger');
     }
 }
 
-async function abrirModalCorregirMarcador() {
-    if (!currentUser || (currentUser.rol !== 'ARBITRO' && currentUser.rol !== 'ORGANIZADOR')) {
-        alert('Debes iniciar sesión con rol ARBITRO para corregir el marcador');
+// ========================================================
+// ASIGNACIÓN DE MECÁNICO TÉCNICO
+// ========================================================
+function abrirModalAsignarMecanico(otId) {
+    document.getElementById('asignarOtId').value = otId;
+    const select = document.getElementById('selectMecanicoResponsable');
+    select.innerHTML = '<option value="">Seleccione mecánico activo...</option>';
+
+    listaMecanicosGlobal.filter(m => m.activo).forEach(m => {
+        select.innerHTML += `
+            <option value="${m.id}">${m.nombre} ${m.apellido} - Esp: ${m.especialidad}</option>
+        `;
+    });
+
+    document.getElementById('formAsignarMecanico').reset();
+    document.getElementById('asignarOtId').value = otId;
+    new bootstrap.Modal(document.getElementById('modalAsignarMecanico')).show();
+}
+
+async function guardarAsignacionMecanico(event) {
+    event.preventDefault();
+    const otId = document.getElementById('asignarOtId').value;
+    const mecanicoId = document.getElementById('selectMecanicoResponsable').value;
+    const diag = document.getElementById('asignarDiagnosticoInicial').value;
+
+    try {
+        const res = await fetch(`${API_BASE}/ordenes-trabajo/${otId}/asignar-mecanico`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mecanicoId: parseInt(mecanicoId),
+                diagnosticoInicial: diag
+            })
+        });
+
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al asignar mecánico');
+        }
+
+        showToast('Mecánico asignado. La orden pasó a estado DIAGNÓSTICO', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalAsignarMecanico')).hide();
+        await cargarKanbanOTs();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+// ========================================================
+// CARGA DE MANO DE OBRA / SERVICIO
+// ========================================================
+function abrirModalAgregarServicio(otId) {
+    document.getElementById('servicioOtId').value = otId;
+    document.getElementById('formAgregarServicio').reset();
+    document.getElementById('servicioOtId').value = otId;
+    new bootstrap.Modal(document.getElementById('modalAgregarServicio')).show();
+}
+
+async function guardarServicioManoObra(event) {
+    event.preventDefault();
+    const otId = document.getElementById('servicioOtId').value;
+    const desc = document.getElementById('servicioDescripcion').value;
+    const costo = document.getElementById('servicioCosto').value;
+
+    try {
+        const res = await fetch(`${API_BASE}/ordenes-trabajo/${otId}/servicios`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                descripcion: desc,
+                costo: parseFloat(costo)
+            })
+        });
+
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al agregar servicio');
+        }
+
+        showToast('Servicio cargado a la orden exitosamente', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalAgregarServicio')).hide();
+        await cargarKanbanOTs();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+// ========================================================
+// CONSUMO DE REPUESTO EN LA OT (Descuento automático)
+// ========================================================
+function abrirModalAgregarRepuesto(otId) {
+    document.getElementById('repuestoOtId').value = otId;
+    const select = document.getElementById('selectRepuestoCatalogo');
+    select.innerHTML = '<option value="">Seleccione pieza del almacén...</option>';
+
+    listaRepuestosGlobal.forEach(r => {
+        select.innerHTML += `
+            <option value="${r.id}" data-stock="${r.stock}" data-precio="${r.precioVenta}">
+                ${r.nombre} (Stock: ${r.stock}) - S/ ${r.precioVenta}
+            </option>
+        `;
+    });
+
+    document.getElementById('formAgregarRepuesto').reset();
+    document.getElementById('infoStockRepuesto').textContent = '';
+    document.getElementById('repuestoOtId').value = otId;
+    new bootstrap.Modal(document.getElementById('modalAgregarRepuesto')).show();
+}
+
+function actualizarInfoRepuestoSeleccionado() {
+    const select = document.getElementById('selectRepuestoCatalogo');
+    const opt = select.selectedOptions[0];
+    if (opt && opt.value) {
+        const stock = opt.getAttribute('data-stock');
+        const precio = opt.getAttribute('data-precio');
+        document.getElementById('infoStockRepuesto').textContent = `Disponibles en almacén: ${stock} unid. | Precio Unit: S/ ${precio}`;
+    } else {
+        document.getElementById('infoStockRepuesto').textContent = '';
+    }
+}
+
+async function guardarRepuestoEnOT(event) {
+    event.preventDefault();
+    const otId = document.getElementById('repuestoOtId').value;
+    const repuestoId = document.getElementById('selectRepuestoCatalogo').value;
+    const cant = document.getElementById('repuestoCantidad').value;
+
+    try {
+        const res = await fetch(`${API_BASE}/ordenes-trabajo/${otId}/repuestos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                repuestoId: parseInt(repuestoId),
+                cantidad: parseInt(cant)
+            })
+        });
+
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al cargar repuesto');
+        }
+
+        showToast('Repuesto asignado y stock descontado del inventario', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalAgregarRepuesto')).hide();
+        await cargarKanbanOTs();
+        await cargarRepuestos(); // actualizar stock en pestaña 2
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+// ========================================================
+// FICHA DETALLADA / LIQUIDACIÓN DE ORDEN
+// ========================================================
+async function verDetalleOT(otId) {
+    try {
+        const res = await fetch(`${API_BASE}/ordenes-trabajo/${otId}`);
+        if (!res.ok) throw new Error('No se pudo cargar la orden');
+        const ot = await res.json();
+
+        document.getElementById('detCodigoOT').textContent = ot.codigoOT;
+        document.getElementById('detEstadoBadge').textContent = ot.estado;
+        document.getElementById('detPlaca').textContent = ot.placaVehiculo || 'S/P';
+        document.getElementById('detCliente').textContent = ot.nombreCliente || '---';
+        document.getElementById('detMecanico').textContent = ot.nombreMecanico || 'Sin técnico asignado';
+        document.getElementById('detFechaIngreso').textContent = ot.fechaIngreso ? ot.fechaIngreso.replace('T', ' ').substring(0, 16) : '---';
+        document.getElementById('detFalla').textContent = ot.fallaReportada || '---';
+        document.getElementById('detDiagnostico').textContent = ot.diagnosticoTecnico || 'Pendiente de diagnóstico técnico.';
+
+        // Renderizar tabla de servicios
+        const tbodyServ = document.getElementById('detTbodyServicios');
+        tbodyServ.innerHTML = '';
+        if (ot.servicios && ot.servicios.length > 0) {
+            ot.servicios.forEach(s => {
+                tbodyServ.innerHTML += `
+                    <tr>
+                        <td>${s.descripcion}</td>
+                        <td class="text-end fw-semibold">S/ ${s.costo.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+        } else {
+            tbodyServ.innerHTML = '<tr><td colspan="2" class="text-muted small">Sin servicios de mano de obra registrados</td></tr>';
+        }
+        document.getElementById('detSubtotalManoObra').textContent = `S/ ${(ot.costoManoObra || 0).toFixed(2)}`;
+
+        // Renderizar tabla de repuestos
+        const tbodyRep = document.getElementById('detTbodyRepuestos');
+        tbodyRep.innerHTML = '';
+        if (ot.repuestosUsados && ot.repuestosUsados.length > 0) {
+            ot.repuestosUsados.forEach(r => {
+                tbodyRep.innerHTML += `
+                    <tr>
+                        <td>${r.nombreRepuesto}</td>
+                        <td class="text-center">${r.cantidad}</td>
+                        <td class="text-end">S/ ${r.precioUnitario.toFixed(2)}</td>
+                        <td class="text-end fw-semibold">S/ ${r.subtotal.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+        } else {
+            tbodyRep.innerHTML = '<tr><td colspan="4" class="text-muted small">Sin repuestos consumidos</td></tr>';
+        }
+        document.getElementById('detSubtotalRepuestos').textContent = `S/ ${(ot.totalRepuestos || 0).toFixed(2)}`;
+        document.getElementById('detCostoTotal').textContent = `S/ ${(ot.costoTotal || 0).toFixed(2)}`;
+
+        // Botones de acción según estado
+        const contenedorBotones = document.getElementById('detBotonesAccion');
+        contenedorBotones.innerHTML = '';
+
+        if (ot.estado === 'DIAGNOSTICO' || ot.estado === 'EN_REPARACION') {
+            contenedorBotones.innerHTML = `
+                <button class="btn btn-outline-primary btn-sm" onclick="bootstrap.Modal.getInstance(document.getElementById('modalDetalleOT')).hide(); abrirModalAgregarServicio(${ot.id});">
+                    <i class="fa-solid fa-plus me-1"></i> Añadir Servicio
+                </button>
+                <button class="btn btn-outline-success btn-sm" onclick="bootstrap.Modal.getInstance(document.getElementById('modalDetalleOT')).hide(); abrirModalAgregarRepuesto(${ot.id});">
+                    <i class="fa-solid fa-plus me-1"></i> Añadir Repuesto
+                </button>
+                <button class="btn btn-primary btn-sm fw-bold" onclick="liquidarOTModal(${ot.id})">
+                    <i class="fa-solid fa-calculator me-1"></i> Liquidar y Finalizar
+                </button>
+            `;
+        } else if (ot.estado === 'FINALIZADO') {
+            contenedorBotones.innerHTML = `
+                <span class="text-success fw-bold"><i class="fa-solid fa-check-circle me-1"></i> Orden Finalizada y Lista para Pago</span>
+                <button class="btn btn-success btn-sm fw-bold" onclick="entregarOTModal(${ot.id})">
+                    <i class="fa-solid fa-car-side me-1"></i> Registrar Salida / Entregar Vehículo
+                </button>
+            `;
+        } else if (ot.estado === 'ENTREGADO') {
+            contenedorBotones.innerHTML = `
+                <span class="badge bg-secondary p-2"><i class="fa-solid fa-lock me-1"></i> Vehículo Entregado al Cliente (Orden Cerrada)</span>
+            `;
+        }
+
+        new bootstrap.Modal(document.getElementById('modalDetalleOT')).show();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+async function liquidarOTDirecto(otId) {
+    if (!confirm('¿Desea liquidar y finalizar la Orden de Trabajo? Se recalcularán los subtotales.')) return;
+    try {
+        const res = await fetch(`${API_BASE}/ordenes-trabajo/${otId}/liquidar`, { method: 'POST' });
+        if (!res.ok) throw new Error('Error al liquidar la orden');
+        showToast('Orden de Trabajo liquidada y finalizada exitosamente', 'success');
+        await cargarKanbanOTs();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+async function liquidarOTModal(otId) {
+    await liquidarOTDirecto(otId);
+    bootstrap.Modal.getInstance(document.getElementById('modalDetalleOT')).hide();
+}
+
+async function entregarOTDirecto(otId) {
+    if (!confirm('¿Confirmar entrega del vehículo al cliente? Se fijará la fecha de salida.')) return;
+    try {
+        const res = await fetch(`${API_BASE}/ordenes-trabajo/${otId}/entregar`, { method: 'POST' });
+        if (!res.ok) throw new Error('Error al entregar el vehículo');
+        showToast('Vehículo entregado al cliente satisfactoriamente', 'success');
+        await cargarKanbanOTs();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+async function entregarOTModal(otId) {
+    await entregarOTDirecto(otId);
+    bootstrap.Modal.getInstance(document.getElementById('modalDetalleOT')).hide();
+}
+
+// ========================================================
+// MÓDULO 2: ALMACÉN & CATÁLOGO DE REPUESTOS
+// ========================================================
+async function cargarRepuestos() {
+    try {
+        const res = await fetch(`${API_BASE}/repuestos`);
+        if (!res.ok) throw new Error('Error al consultar repuestos');
+        listaRepuestosGlobal = await res.json();
+        renderizarTablaRepuestos(listaRepuestosGlobal);
+        actualizarKPIs();
+    } catch (err) {
+        console.error('Error cargando repuestos:', err);
+    }
+}
+
+function renderizarTablaRepuestos(repuestos) {
+    const tbody = document.getElementById('tbodyRepuestos');
+    tbody.innerHTML = '';
+
+    if (repuestos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="text-center py-4 text-muted">No se encontraron repuestos registrados</td></tr>';
         return;
     }
-    const nuevoLocal = prompt('Nuevo marcador equipo Local:', document.getElementById('golesLocalDisplay').innerText);
-    if (nuevoLocal === null) return;
-    const nuevoVis = prompt('Nuevo marcador equipo Visitante:', document.getElementById('golesVisitanteDisplay').innerText);
-    if (nuevoVis === null) return;
 
-    try {
-        const resp = await fetch(`${API_BASE}/partidos/${currentPartidoId}/marcador`, {
-            method: 'PUT',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({ golesLocal: parseInt(nuevoLocal), golesVisitante: parseInt(nuevoVis) })
-        });
-        if (resp.ok) {
-            seleccionarPartido(currentPartidoId);
-            cargarTablaPosiciones();
-            alert('Marcador corregido y tabla recalculada.');
+    repuestos.forEach(r => {
+        let stockBadge = '<span class="badge badge-stock-ok px-2 py-1">Óptimo</span>';
+        if (r.stock <= r.stockMinimo) {
+            stockBadge = '<span class="badge badge-stock-critical px-2 py-1"><i class="fa-solid fa-triangle-exclamation"></i> Bajo Mínimo</span>';
+        } else if (r.stock <= r.stockMinimo * 2) {
+            stockBadge = '<span class="badge badge-stock-warning px-2 py-1">Moderado</span>';
         }
-    } catch (e) {
-        alert(e.message);
-    }
+
+        tbody.innerHTML += `
+            <tr>
+                <td class="fw-bold font-monospace text-primary">${r.codigoOEM || 'S/C'}</td>
+                <td class="fw-semibold text-dark">${r.nombre}</td>
+                <td><span class="badge bg-light text-secondary border">${r.categoria}</span></td>
+                <td>${r.marca || 'Genérica'}</td>
+                <td class="text-center">
+                    <span class="fs-6 fw-bold ${r.stock <= r.stockMinimo ? 'text-danger' : 'text-dark'}">${r.stock}</span>
+                    <div class="small">${stockBadge}</div>
+                </td>
+                <td class="text-center text-muted fw-semibold">${r.stockMinimo}</td>
+                <td class="text-end fw-bold text-dark">S/ ${r.precioVenta.toFixed(2)}</td>
+                <td class="small text-muted"><i class="fa-solid fa-location-dot me-1"></i>${r.ubicacionAlmacen || 'General'}</td>
+                <td class="text-center">
+                    <button class="btn btn-sm btn-outline-success" onclick="abrirModalReabastecer(${r.id}, '${r.nombre.replace(/'/g, "\\'")}')" title="Ingreso de Stock">
+                        <i class="fa-solid fa-plus"></i> Reabastecer
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
 }
 
-async function finalizarPartidoActual() {
-    if (!confirm('¿Deseas dar por FINALIZADO este partido?')) return;
+function filtrarTablaRepuestos() {
+    const texto = document.getElementById('busquedaRepuesto').value.toLowerCase().trim();
+    const categoria = document.getElementById('filtroCategoriaRepuesto').value;
+
+    let resultado = listaRepuestosGlobal;
+
+    if (categoria) {
+        resultado = resultado.filter(r => r.categoria === categoria);
+    }
+    if (texto) {
+        resultado = resultado.filter(r => 
+            (r.nombre && r.nombre.toLowerCase().includes(texto)) ||
+            (r.codigoOEM && r.codigoOEM.toLowerCase().includes(texto)) ||
+            (r.marca && r.marca.toLowerCase().includes(texto))
+        );
+    }
+    renderizarTablaRepuestos(resultado);
+}
+
+function filtrarRepuestosAlertas() {
+    const alertas = listaRepuestosGlobal.filter(r => r.stock <= r.stockMinimo);
+    renderizarTablaRepuestos(alertas);
+    showToast(`Mostrando ${alertas.length} repuestos con stock crítico`, 'warning');
+}
+
+function abrirModalNuevoRepuesto() {
+    document.getElementById('formNuevoRepuesto').reset();
+    new bootstrap.Modal(document.getElementById('modalNuevoRepuesto')).show();
+}
+
+async function guardarNuevoRepuesto(event) {
+    event.preventDefault();
+    const payload = {
+        codigoOEM: document.getElementById('repCodigo').value || null,
+        categoria: document.getElementById('repCategoria').value,
+        nombre: document.getElementById('repNombre').value,
+        marca: document.getElementById('repMarca').value || null,
+        ubicacion: document.getElementById('repUbicacion').value || null,
+        stockInicial: parseInt(document.getElementById('repStock').value),
+        stockMinimo: parseInt(document.getElementById('repStockMin').value),
+        precioVenta: parseFloat(document.getElementById('repPrecio').value),
+        costoCompra: parseFloat(document.getElementById('repCosto').value) || 0.00
+    };
+
     try {
-        const resp = await fetch(`${API_BASE}/partidos/${currentPartidoId}/finalizar`, {
+        const res = await fetch(`${API_BASE}/repuestos`, {
             method: 'POST',
-            headers: getAuthHeaders()
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
         });
-        if (resp.ok) {
-            seleccionarPartido(currentPartidoId);
-            cargarTablaPosiciones();
-            alert('Partido finalizado exitosamente.');
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al guardar repuesto');
         }
-    } catch (e) {
-        alert(e.message);
+        showToast('Repuesto guardado en catálogo', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalNuevoRepuesto')).hide();
+        await cargarRepuestos();
+    } catch (err) {
+        showToast(err.message, 'danger');
     }
 }
 
-// ==========================================
-// 5. RADAR DE TALENTOS & SCOUTING
-// ==========================================
-async function aplicarFiltrosScout() {
-    const pos = document.getElementById('filtroPosicion').value;
-    const eMin = document.getElementById('filtroEdadMin').value;
-    const eMax = document.getElementById('filtroEdadMax').value;
-    const gMin = document.getElementById('filtroGolesMin').value;
+function abrirModalReabastecer(id, nombre) {
+    document.getElementById('reabastecerRepuestoId').value = id;
+    document.getElementById('reabastecerNombre').textContent = nombre;
+    document.getElementById('reabastecerCantidad').value = 5;
+    new bootstrap.Modal(document.getElementById('modalReabastecerStock')).show();
+}
 
-    const params = new URLSearchParams();
-    if (pos) params.append('posicion', pos);
-    if (eMin) params.append('edadMinima', eMin);
-    if (eMax) params.append('edadMaxima', eMax);
-    if (gMin) params.append('golesMinimos', gMin);
-
-    const grid = document.getElementById('jugadoresGrid');
-    grid.innerHTML = '<div class="col-12 text-center text-muted py-4"><i class="fa-solid fa-spinner fa-spin me-2"></i>Buscando talentos...</div>';
+async function guardarReabastecimiento(event) {
+    event.preventDefault();
+    const id = document.getElementById('reabastecerRepuestoId').value;
+    const cant = document.getElementById('reabastecerCantidad').value;
 
     try {
-        const resp = await fetch(`${API_BASE}/visoria/jugadores?${params.toString()}`);
-        if (!resp.ok) {
-            grid.innerHTML = '<div class="col-12 text-center text-danger py-4">Error al consultar talentos</div>';
-            return;
+        const res = await fetch(`${API_BASE}/repuestos/${id}/ingreso-stock`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cantidad: parseInt(cant) })
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al reabastecer');
         }
+        showToast(`Stock reabastecido (+${cant} unidades)`, 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalReabastecerStock')).hide();
+        await cargarRepuestos();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
 
-        const jugadores = await resp.json();
-        document.getElementById('totalResultadosBadge').innerText = `${jugadores.length} futbolistas encontrados`;
+// ========================================================
+// MÓDULO 3: CLIENTES & VEHÍCULOS
+// ========================================================
+async function cargarVehiculosYClientes() {
+    try {
+        const [resVeh, resCli] = await Promise.all([
+            fetch(`${API_BASE}/vehiculos`),
+            fetch(`${API_BASE}/clientes`)
+        ]);
+        if (!resVeh.ok || !resCli.ok) throw new Error('Error al cargar vehículos o clientes');
 
-        if (jugadores.length === 0) {
-            grid.innerHTML = '<div class="col-12 text-center text-muted py-4">No se encontraron futbolistas con los filtros seleccionados</div>';
-            return;
+        listaVehiculosGlobal = await resVeh.json();
+        listaClientesGlobal = await resCli.json();
+
+        // Mapear mapa de clientes para mostrar nombre en tabla vehículos
+        const mapaClientes = {};
+        listaClientesGlobal.forEach(c => {
+            mapaClientes[c.id] = `${c.nombre} ${c.apellido || ''}`.trim();
+        });
+
+        // Renderizar tabla vehículos
+        const tbodyVeh = document.getElementById('tbodyVehiculos');
+        tbodyVeh.innerHTML = '';
+        listaVehiculosGlobal.forEach(v => {
+            tbodyVeh.innerHTML += `
+                <tr>
+                    <td><span class="badge-placa">${v.placa}</span></td>
+                    <td class="fw-semibold text-dark">${v.marca} ${v.modelo}</td>
+                    <td>${v.anio || '---'}</td>
+                    <td><i class="fa-solid fa-gauge me-1 text-muted"></i>${(v.kilometraje || 0).toLocaleString()} km</td>
+                    <td class="small text-secondary">${mapaClientes[v.clienteId] || 'ID: ' + v.clienteId}</td>
+                    <td class="text-center">
+                        <button class="btn btn-xs btn-outline-info" onclick="consultarHistorialDirecto('${v.placa}')" title="Ver Historial">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Historial
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        // Renderizar tabla clientes
+        const tbodyCli = document.getElementById('tbodyClientes');
+        tbodyCli.innerHTML = '';
+        listaClientesGlobal.forEach(c => {
+            tbodyCli.innerHTML += `
+                <tr>
+                    <td class="font-monospace fw-bold text-dark">${c.dniRuc}</td>
+                    <td class="fw-semibold text-primary">${c.nombre} ${c.apellido || ''}</td>
+                    <td class="small text-muted">${c.telefono || '---'}</td>
+                </tr>
+            `;
+        });
+    } catch (err) {
+        console.error('Error cargando vehículos y clientes:', err);
+    }
+}
+
+function abrirModalNuevoVehiculo() {
+    const select = document.getElementById('vehSelectCliente');
+    select.innerHTML = '<option value="">Seleccione cliente propietario...</option>';
+    listaClientesGlobal.forEach(c => {
+        select.innerHTML += `<option value="${c.id}">${c.dniRuc} - ${c.nombre} ${c.apellido || ''}</option>`;
+    });
+
+    document.getElementById('formNuevoVehiculo').reset();
+    new bootstrap.Modal(document.getElementById('modalNuevoVehiculo')).show();
+}
+
+async function guardarNuevoVehiculo(event) {
+    event.preventDefault();
+    const payload = {
+        placa: document.getElementById('vehPlaca').value,
+        marca: document.getElementById('vehMarca').value,
+        modelo: document.getElementById('vehModelo').value,
+        anio: parseInt(document.getElementById('vehAnio').value) || null,
+        color: document.getElementById('vehColor').value || null,
+        kilometraje: parseInt(document.getElementById('vehKm').value) || 0,
+        numeroVin: document.getElementById('vehVin').value || null,
+        clienteId: parseInt(document.getElementById('vehSelectCliente').value)
+    };
+
+    try {
+        const res = await fetch(`${API_BASE}/vehiculos`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al registrar vehículo');
         }
+        showToast('Vehículo registrado exitosamente', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalNuevoVehiculo')).hide();
+        await cargarVehiculosYClientes();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
 
-        grid.innerHTML = jugadores.map(j => {
-            const club = equiposCache[j.equipoId]?.nombre || 'Club Libre';
-            return `
-                <div class="col-md-6 col-lg-4">
-                    <div class="card border-0 shadow-sm rounded-4 h-100 player-card p-3">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <span class="badge bg-primary badge-position">${j.posicion}</span>
-                            <span class="badge bg-light text-dark border">#${j.dorsal}</span>
-                        </div>
-                        <h5 class="fw-bold mb-1">${j.nombre} ${j.apellido}</h5>
-                        <small class="text-muted mb-2"><i class="fa-solid fa-shield-halved me-1"></i>${club}</small>
-                        
-                        <div class="bg-light p-2 rounded-3 my-2 small">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted">Edad:</span>
-                                <strong>${j.edad} años</strong>
-                            </div>
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted">Goles:</span>
-                                <strong class="text-success"><i class="fa-solid fa-futbol me-1"></i>${j.goles} goles</strong>
-                            </div>
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="text-muted">Asistencias:</span>
-                                <strong>${j.asistencias}</strong>
-                            </div>
-                            <div class="d-flex justify-content-between">
-                                <span class="text-muted">Pie hábil / Altura:</span>
-                                <strong>${j.pieHabil} (${j.estaturaMetros}m)</strong>
-                            </div>
-                        </div>
+function abrirModalNuevoCliente() {
+    document.getElementById('formNuevoCliente').reset();
+    new bootstrap.Modal(document.getElementById('modalNuevoCliente')).show();
+}
 
-                        <button class="btn btn-sm btn-outline-primary w-100 mt-2 fw-semibold" onclick="abrirModalScout(${j.id}, '${j.nombre} ${j.apellido}')">
-                            <i class="fa-solid fa-binoculars me-1"></i> Añadir a mi Watchlist
+async function guardarNuevoCliente(event) {
+    event.preventDefault();
+    const payload = {
+        dniRuc: document.getElementById('cliDni').value,
+        nombre: document.getElementById('cliNombre').value,
+        apellido: document.getElementById('cliApellido').value,
+        telefono: document.getElementById('cliTelefono').value,
+        email: document.getElementById('cliEmail').value,
+        direccion: document.getElementById('cliDireccion').value
+    };
+
+    try {
+        const res = await fetch(`${API_BASE}/clientes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al registrar cliente');
+        }
+        showToast('Cliente registrado exitosamente', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalNuevoCliente')).hide();
+        await cargarVehiculosYClientes();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+// ========================================================
+// MÓDULO 4: PERSONAL TÉCNICO / MECÁNICOS
+// ========================================================
+async function cargarMecanicos() {
+    try {
+        const res = await fetch(`${API_BASE}/mecanicos`);
+        if (!res.ok) throw new Error('Error al cargar mecánicos');
+        listaMecanicosGlobal = await res.json();
+        renderizarRosterMecanicos(listaMecanicosGlobal);
+    } catch (err) {
+        console.error('Error cargando mecánicos:', err);
+    }
+}
+
+function renderizarRosterMecanicos(mecanicos) {
+    const roster = document.getElementById('rosterMecanicos');
+    roster.innerHTML = '';
+
+    mecanicos.forEach(m => {
+        const estadoBadge = m.activo ? 
+            '<span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-circle-check me-1"></i> Disponible</span>' :
+            '<span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="fa-solid fa-circle-xmark me-1"></i> Inactivo</span>';
+
+        roster.innerHTML += `
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card p-3 border shadow-sm rounded-3 bg-white h-100">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bg-primary-subtle text-primary p-2 rounded-circle">
+                                <i class="fa-solid fa-user-gear"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">${m.nombre} ${m.apellido}</h6>
+                                <span class="badge bg-light text-secondary border small">${m.especialidad}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="small text-muted mb-2">
+                        <div><i class="fa-solid fa-phone me-1"></i> ${m.telefono || 'Sin teléfono'}</div>
+                        <div class="text-truncate"><i class="fa-solid fa-envelope me-1"></i> ${m.email || 'Sin correo'}</div>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between mt-auto pt-2 border-top">
+                        ${estadoBadge}
+                        <button class="btn btn-xs ${m.activo ? 'btn-outline-danger' : 'btn-outline-success'}" onclick="toggleEstadoMecanico(${m.id}, ${m.activo})">
+                            ${m.activo ? 'Desactivar' : 'Activar'}
                         </button>
                     </div>
                 </div>
-            `;
-        }).join('');
-
-    } catch (e) {
-        grid.innerHTML = `<div class="col-12 text-danger text-center py-4">Error: ${e.message}</div>`;
-    }
-}
-
-function abrirModalScout(jugadorId, nombreJugador) {
-    if (!currentUser || currentUser.rol !== 'VISOR') {
-        alert('Debes iniciar sesión con rol VISOR (Scout) para guardar jugadores en tu lista de seguimiento');
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('loginModal')).show();
-        return;
-    }
-    document.getElementById('scoutJugadorId').value = jugadorId;
-    document.getElementById('scoutJugadorNombre').innerText = nombreJugador;
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('scoutModal')).show();
-}
-
-async function guardarEnWatchlist() {
-    const jId = document.getElementById('scoutJugadorId').value;
-    const cal = document.getElementById('scoutCalificacionInput').value;
-    const not = document.getElementById('scoutNotasInput').value;
-
-    try {
-        const resp = await fetch(`${API_BASE}/visoria/seguimiento`, {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({
-                jugadorId: parseInt(jId),
-                calificacion: parseInt(cal),
-                notas: not
-            })
-        });
-
-        if (!resp.ok) {
-            const err = await resp.json();
-            alert(err.mensaje || 'Error al guardar en Watchlist');
-            return;
-        }
-
-        bootstrap.Modal.getInstance(document.getElementById('scoutModal')).hide();
-        cargarWatchlist();
-        alert('⭐ Jugador añadido a tu lista de seguimiento con notas de visoría.');
-    } catch (e) {
-        alert(e.message);
-    }
-}
-
-async function cargarWatchlist() {
-    const container = document.getElementById('watchlistContainer');
-    const countBadge = document.getElementById('watchlistCount');
-
-    try {
-        const resp = await fetch(`${API_BASE}/visoria/seguimiento`, {
-            headers: getAuthHeaders()
-        });
-
-        if (!resp.ok) return;
-
-        const watchlist = await resp.json();
-        countBadge.innerText = watchlist.length;
-
-        if (watchlist.length === 0) {
-            container.innerHTML = '<div class="text-muted text-center py-2">Tu lista de seguimiento está vacía</div>';
-            return;
-        }
-
-        container.innerHTML = watchlist.map(item => `
-            <div class="list-group-item p-2 mb-1 border rounded-3 bg-white">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <strong class="text-primary">Jugador #${item.jugadorId}</strong>
-                    <span class="badge bg-warning text-dark"><i class="fa-solid fa-star me-1"></i>${item.calificacionRendimiento}/10</span>
-                </div>
-                <p class="text-muted small mb-1 fst-italic">"${item.notasScout || 'Sin observaciones'}"</p>
-                <div class="text-end">
-                    <button class="btn btn-xs btn-outline-danger" onclick="eliminarDeWatchlist(${item.jugadorId})">
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
-                </div>
             </div>
-        `).join('');
-    } catch (e) {
-        console.error(e);
-    }
+        `;
+    });
 }
 
-async function eliminarDeWatchlist(jugadorId) {
-    if (!confirm('¿Deseas remover a este jugador de tu lista?')) return;
-    try {
-        const resp = await fetch(`${API_BASE}/visoria/seguimiento/${jugadorId}`, {
-            method: 'DELETE',
-            headers: getAuthHeaders()
-        });
-        if (resp.ok) {
-            cargarWatchlist();
-        }
-    } catch (e) {
-        console.error(e);
-    }
+function abrirModalNuevoMecanico() {
+    document.getElementById('formNuevoMecanico').reset();
+    new bootstrap.Modal(document.getElementById('modalNuevoMecanico')).show();
 }
 
-// ==========================================
-// 6. GESTIÓN DE CLUBES, JUGADORES Y TORNEOS
-// ==========================================
-function cargarSelectClubesJugador() {
-    const select = document.getElementById('nuevoJugadorClubSelect');
-    if (!select) return;
-    const equipos = Object.values(equiposCache);
-    if (equipos.length === 0) {
-        select.innerHTML = '<option value="">No hay clubes registrados</option>';
-        return;
-    }
-    select.innerHTML = equipos.map(eq => `
-        <option value="${eq.id}">${eq.nombre} (${eq.ciudad})</option>
-    `).join('');
-}
-
-async function guardarNuevoEquipo() {
-    if (!currentUser || currentUser.rol !== 'ORGANIZADOR') {
-        alert('Debes iniciar sesión con rol ORGANIZADOR para registrar nuevos clubes');
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('loginModal')).show();
-        return;
-    }
-    const nombre = document.getElementById('nuevoClubNombre').value.trim();
-    const ciudad = document.getElementById('nuevoClubCiudad').value.trim();
-    const categoria = document.getElementById('nuevoClubCategoria').value.trim();
-    const escudoUrl = nuevoClubEscudoBase64 || '/img/escudos/escudo-blanco.svg';
-
-    if (!nombre || !ciudad) {
-        alert('Por favor completa el nombre y la ciudad del club');
-        return;
-    }
+async function guardarNuevoMecanico(event) {
+    event.preventDefault();
+    const payload = {
+        usuarioId: null,
+        nombre: document.getElementById('mecNombre').value,
+        apellido: document.getElementById('mecApellido').value,
+        especialidad: document.getElementById('mecEspecialidad').value,
+        telefono: document.getElementById('mecTelefono').value,
+        email: document.getElementById('mecEmail').value
+    };
 
     try {
-        const resp = await fetch(`${API_BASE}/equipos`, {
+        const res = await fetch(`${API_BASE}/mecanicos`, {
             method: 'POST',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({ nombre, ciudad, categoria: categoria || 'Sub-20', escudoUrl })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
         });
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al registrar mecánico');
+        }
+        showToast('Mecánico registrado exitosamente', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalNuevoMecanico')).hide();
+        await cargarMecanicos();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
 
-        if (!resp.ok) {
-            const err = await resp.json();
-            alert(err.mensaje || 'Error al registrar el equipo');
+async function toggleEstadoMecanico(id, estadoActual) {
+    try {
+        const res = await fetch(`${API_BASE}/mecanicos/${id}/estado`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ activo: !estadoActual })
+        });
+        if (!res.ok) throw new Error('Error al cambiar estado del mecánico');
+        showToast(`Mecánico marcado como ${!estadoActual ? 'Disponible' : 'Inactivo'}`, 'info');
+        await cargarMecanicos();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+// ========================================================
+// MÓDULO 5: HISTORIAL CLÍNICO VEHICULAR
+// ========================================================
+function consultarHistorialDirecto(placa) {
+    document.getElementById('inputHistorialPlaca').value = placa;
+    document.getElementById('tab-historial-btn').click();
+    consultarHistorialVehicular();
+}
+
+async function consultarHistorialVehicular() {
+    const placa = document.getElementById('inputHistorialPlaca').value.toUpperCase().trim();
+    if (!placa) {
+        showToast('Ingrese una placa para consultar', 'warning');
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/ordenes-trabajo/historial/placa/${placa}`);
+        if (!res.ok) throw new Error('No se pudo consultar el historial');
+        const ots = await res.json();
+
+        const container = document.getElementById('resultadoHistorialContainer');
+        container.classList.remove('d-none');
+        document.getElementById('historialPlacaBadge').textContent = placa;
+        document.getElementById('historialTotalOts').textContent = `${ots.length} Órdenes de Trabajo`;
+
+        const timeline = document.getElementById('historialTimeline');
+        timeline.innerHTML = '';
+
+        if (ots.length === 0) {
+            timeline.innerHTML = '<div class="alert alert-warning">No se registran órdenes previas para esta placa.</div>';
             return;
         }
 
-        const nuevo = await resp.json();
-        alert(`✅ Club "${nuevo.nombre}" registrado exitosamente con ID #${nuevo.id}`);
-        document.getElementById('nuevoClubNombre').value = '';
-        document.getElementById('nuevoClubCiudad').value = '';
-        if (document.getElementById('nuevoClubEscudoFile')) {
-            document.getElementById('nuevoClubEscudoFile').value = '';
-        }
-        nuevoClubEscudoBase64 = null;
-        const prev = document.getElementById('previewEscudoContainer');
-        if (prev) prev.classList.add('d-none');
-        bootstrap.Modal.getInstance(document.getElementById('equipoModal')).hide();
+        ots.forEach(ot => {
+            const fechaStr = ot.fechaIngreso ? ot.fechaIngreso.replace('T', ' ').substring(0, 16) : '---';
+            const repuestosStr = (ot.repuestosUsados && ot.repuestosUsados.length > 0) ?
+                ot.repuestosUsados.map(r => `${r.cantidad}x ${r.nombreRepuesto}`).join(', ') : 'Ninguno';
 
-        // Recargar cache y vista de equipos y tabla
-        cargarEquipos(() => {
-            cargarTablaPosiciones();
+            timeline.innerHTML += `
+                <div class="card mb-3 border shadow-sm p-3 bg-white">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="ot-code fs-6"><i class="fa-solid fa-file-invoice me-1"></i> ${ot.codigoOT}</span>
+                        <span class="badge bg-dark">${ot.estado}</span>
+                    </div>
+                    <div class="small text-muted mb-1"><i class="fa-solid fa-calendar me-1"></i> Fecha de Ingreso: ${fechaStr}</div>
+                    <div class="fw-semibold text-dark mb-1"><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Motivo: ${ot.fallaReportada}</div>
+                    <div class="small text-secondary mb-2"><i class="fa-solid fa-stethoscope text-info me-1"></i> Diagnóstico: ${ot.diagnosticoTecnico || 'Sin diagnóstico registrado'}</div>
+                    <div class="small text-muted mb-2"><i class="fa-solid fa-boxes-stacked me-1"></i> Repuestos aplicados: ${repuestosStr}</div>
+                    <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                        <span class="small text-muted">Técnico: ${ot.nombreMecanico || 'No especificado'}</span>
+                        <span class="fw-bold text-success fs-6">Total: S/ ${(ot.costoTotal || 0).toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
         });
-    } catch (e) {
-        alert('Error: ' + e.message);
-    }
-}
-
-async function guardarNuevoJugador() {
-    if (!currentUser || currentUser.rol !== 'ORGANIZADOR') {
-        alert('Debes iniciar sesión con rol ORGANIZADOR para registrar futbolistas');
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('loginModal')).show();
-        return;
-    }
-    const equipoId = document.getElementById('nuevoJugadorClubSelect').value;
-    const nombre = document.getElementById('nuevoJugadorNombre').value.trim();
-    const apellido = document.getElementById('nuevoJugadorApellido').value.trim();
-    const edad = parseInt(document.getElementById('nuevoJugadorEdad').value);
-    const dorsal = parseInt(document.getElementById('nuevoJugadorDorsal').value);
-    const posicion = document.getElementById('nuevoJugadorPosicion').value;
-    const pieHabil = document.getElementById('nuevoJugadorPieHabil').value;
-    const estaturaMetros = parseFloat(document.getElementById('nuevoJugadorEstatura').value);
-
-    if (!equipoId || !nombre || !apellido) {
-        alert('Por favor completa todos los campos del futbolista');
-        return;
-    }
-
-    try {
-        const resp = await fetch(`${API_BASE}/jugadores`, {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({
-                equipoId: parseInt(equipoId),
-                nombre,
-                apellido,
-                edad,
-                dorsal,
-                posicion,
-                pieHabil,
-                estaturaMetros
-            })
-        });
-
-        if (!resp.ok) {
-            const err = await resp.json();
-            alert(err.mensaje || 'Error al registrar futbolista');
-            return;
-        }
-
-        const j = await resp.json();
-        alert(`✅ Futbolista "${j.nombre} ${j.apellido}" (#${j.dorsal}) registrado exitosamente`);
-        bootstrap.Modal.getInstance(document.getElementById('jugadorModal')).hide();
-        aplicarFiltrosScout();
-    } catch (e) {
-        alert('Error: ' + e.message);
-    }
-}
-
-async function crearNuevoTorneo() {
-    if (!currentUser || currentUser.rol !== 'ORGANIZADOR') {
-        alert('Debes iniciar sesión con rol ORGANIZADOR para crear torneos');
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('loginModal')).show();
-        return;
-    }
-    const nombre = document.getElementById('nuevoTorneoNombre').value.trim();
-    const categoria = document.getElementById('nuevoTorneoCategoria').value.trim();
-
-    if (!nombre) {
-        alert('Ingresa el nombre del torneo');
-        return;
-    }
-
-    try {
-        const resp = await fetch(`${API_BASE}/torneos`, {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            body: JSON.stringify({
-                nombre,
-                categoria: categoria || 'Sub-20',
-                fechaInicio: new Date().toISOString().split('T')[0],
-                fechaFin: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-            })
-        });
-
-        if (!resp.ok) {
-            const err = await resp.json();
-            alert(err.mensaje || 'Error al crear torneo');
-            return;
-        }
-
-        const torneo = await resp.json();
-        torneosCache[torneo.id] = torneo;
-        alert(`🏆 Torneo "${torneo.nombre}" creado con ID #${torneo.id}. Ahora puedes inscribir equipos.`);
-        document.getElementById('nuevoTorneoNombre').value = '';
-        currentTorneoId = torneo.id;
-        await cargarListaTorneos();
-        cargarTablaPosiciones();
-        cargarPartidosTorneo();
-    } catch (e) {
-        alert('Error: ' + e.message);
-    }
-}
-
-async function generarFixtureTorneoActual() {
-    if (!currentUser || currentUser.rol !== 'ORGANIZADOR') {
-        alert('Debes iniciar sesión con rol ORGANIZADOR para generar fixture');
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('loginModal')).show();
-        return;
-    }
-    if (!confirm('¿Deseas generar el fixture Round-Robin de todos contra todos para este torneo?')) return;
-
-    try {
-        const resp = await fetch(`${API_BASE}/torneos/${currentTorneoId}/fixture`, {
-            method: 'POST',
-            headers: getAuthHeaders()
-        });
-
-        if (!resp.ok) {
-            const err = await resp.json();
-            alert(err.mensaje || 'Error al generar fixture');
-            return;
-        }
-
-        alert('✅ Fixture generado exitosamente con algoritmo Round-Robin Berger');
-        cargarPartidosTorneo();
-        cargarTablaPosiciones();
-    } catch (e) {
-        alert('Error: ' + e.message);
+    } catch (err) {
+        showToast(err.message, 'danger');
     }
 }

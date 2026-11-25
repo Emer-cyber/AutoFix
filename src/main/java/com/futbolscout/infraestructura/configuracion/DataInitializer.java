@@ -1,20 +1,20 @@
 package com.futbolscout.infraestructura.configuracion;
 
 import com.futbolscout.dominio.modelo.*;
-import com.futbolscout.dominio.puerto.entrada.AutenticacionUseCase;
-import com.futbolscout.dominio.puerto.entrada.PartidoUseCase;
-import com.futbolscout.dominio.puerto.entrada.TorneoUseCase;
+import com.futbolscout.dominio.puerto.entrada.*;
 import com.futbolscout.dominio.puerto.salida.EquipoRepositoryPort;
 import com.futbolscout.dominio.puerto.salida.JugadorRepositoryPort;
 import com.futbolscout.dominio.puerto.salida.UsuarioRepositoryPort;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * Precarga datos esenciales en PostgreSQL al iniciar la aplicacion
+ * Precarga datos esenciales en la base de datos al iniciar la aplicacion
  * para que la demo de la exposicion funcione de forma inmediata.
  */
 @Component
@@ -27,22 +27,41 @@ public class DataInitializer implements CommandLineRunner {
     private final TorneoUseCase torneoUseCase;
     private final PartidoUseCase partidoUseCase;
 
+    // Casos de uso AutoFix Pro
+    private final ClienteUseCase clienteUseCase;
+    private final VehiculoUseCase vehiculoUseCase;
+    private final MecanicoUseCase mecanicoUseCase;
+    private final RepuestoUseCase repuestoUseCase;
+    private final OrdenTrabajoUseCase ordenTrabajoUseCase;
+
     public DataInitializer(UsuarioRepositoryPort usuarioRepository,
                            AutenticacionUseCase autenticacionUseCase,
                            EquipoRepositoryPort equipoRepository,
                            JugadorRepositoryPort jugadorRepository,
                            TorneoUseCase torneoUseCase,
-                           PartidoUseCase partidoUseCase) {
+                           PartidoUseCase partidoUseCase,
+                           ClienteUseCase clienteUseCase,
+                           VehiculoUseCase vehiculoUseCase,
+                           MecanicoUseCase mecanicoUseCase,
+                           RepuestoUseCase repuestoUseCase,
+                           OrdenTrabajoUseCase ordenTrabajoUseCase) {
         this.usuarioRepository = usuarioRepository;
         this.autenticacionUseCase = autenticacionUseCase;
         this.equipoRepository = equipoRepository;
         this.jugadorRepository = jugadorRepository;
         this.torneoUseCase = torneoUseCase;
         this.partidoUseCase = partidoUseCase;
+        this.clienteUseCase = clienteUseCase;
+        this.vehiculoUseCase = vehiculoUseCase;
+        this.mecanicoUseCase = mecanicoUseCase;
+        this.repuestoUseCase = repuestoUseCase;
+        this.ordenTrabajoUseCase = ordenTrabajoUseCase;
     }
 
     @Override
     public void run(String... args) {
+        inicializarAutoFixPro();
+
         // Solo inicializar si no existen usuarios
         if (usuarioRepository.existePorUsername("organizador")) {
             return;
@@ -105,5 +124,83 @@ public class DataInitializer implements CommandLineRunner {
         System.out.println(">>> - Usuarios: organizador/admin123, arbitro/arbitro123, scout/scout123");
         System.out.println(">>> - Torneo 'Copa Elite Juvenil 2026' con 4 clubes y 6 partidos programados.");
         System.out.println(">>> - Partido #" + fixture.get(0).getId() + " en estado EN_JUEGO listo para registrar gol.");
+    }
+
+    private void inicializarAutoFixPro() {
+        if (!clienteUseCase.listarTodos().isEmpty()) {
+            return;
+        }
+
+        System.out.println(">>> [AutoFix Pro] Precargando datos iniciales del taller automotriz...");
+
+        // 1. Clientes
+        Cliente cli1 = clienteUseCase.registrarCliente(
+                "72458912", "Juan Carlos", "Perez Gomez", "954123890", "juan.perez@gmail.com", "Urb. Yanahuara 104, Arequipa");
+        Cliente cli2 = clienteUseCase.registrarCliente(
+                "20601234567", "Transportes & Logística Sur S.A.C.", "", "980456123", "contacto@transur.pe", "Parque Industrial Mz. D Lote 4, Arequipa");
+        Cliente cli3 = clienteUseCase.registrarCliente(
+                "41896523", "Maria Elena", "Ramos Benavente", "974512369", "maria.ramos@outlook.com", "Av. Cayma 520, Arequipa");
+
+        // 2. Vehículos
+        Vehiculo hilux = vehiculoUseCase.registrarVehiculo(
+                "V7A-456", "Toyota", "Hilux 4x4", 2021, "Blanco Perlado", 68500, "8AJBA3CD8E1234567", cli1.getId());
+        Vehiculo camion = vehiculoUseCase.registrarVehiculo(
+                "V2B-789", "Hyundai", "HD78 Camión Ligero", 2019, "Blanco", 142000, "KMHFA17BPKC765432", cli2.getId());
+        Vehiculo sportage = vehiculoUseCase.registrarVehiculo(
+                "A3F-912", "Kia", "Sportage", 2023, "Rojo Rubí", 22000, "KNADN811M6K987654", cli3.getId());
+
+        // 3. Mecánicos Técnicos con Especialidades
+        Mecanico mec1 = mecanicoUseCase.registrarMecanico(
+                null, "Carlos Alberto", "Quispe", EspecialidadMecanico.MOTOR_GASOLINA, "951753852", "carlos.quispe@autofix.pe");
+        Mecanico mec2 = mecanicoUseCase.registrarMecanico(
+                null, "Marco Antonio", "Valdivia", EspecialidadMecanico.MOTOR_DIESEL, "952852963", "marco.valdivia@autofix.pe");
+        Mecanico mec3 = mecanicoUseCase.registrarMecanico(
+                null, "Jorge Luis", "Zeballos", EspecialidadMecanico.FRENOS_SUSPENSION, "953951753", "jorge.zeballos@autofix.pe");
+        Mecanico mec4 = mecanicoUseCase.registrarMecanico(
+                null, "Edgar", "Mamani", EspecialidadMecanico.SISTEMA_ELECTRICO, "954321789", "edgar.mamani@autofix.pe");
+
+        // 4. Catálogo de Repuestos y Almacén
+        Repuesto rep1 = repuestoUseCase.registrarRepuesto(
+                "FO-TOY-01", "Filtro de Aceite Hilux 1GD", CategoriaRepuesto.FILTROS, "Toyota Genuine Parts",
+                15, 4, new BigDecimal("45.00"), new BigDecimal("25.00"), "Estante A-01");
+
+        Repuesto rep2 = repuestoUseCase.registrarRepuesto(
+                "LUB-MOB-5W30", "Aceite Sintético Mobil 1 ESP 5W-30 (Galón)", CategoriaRepuesto.LUBRICANTES_FLUIDOS, "Mobil",
+                24, 6, new BigDecimal("175.00"), new BigDecimal("120.00"), "Zona Líquidos L-02");
+
+        Repuesto rep3 = repuestoUseCase.registrarRepuesto(
+                "PF-HYU-F40", "Juego Pastillas de Freno Delanteras Cerámicas", CategoriaRepuesto.FRENOS, "Brembo",
+                8, 2, new BigDecimal("160.00"), new BigDecimal("95.00"), "Estante B-04");
+
+        Repuesto rep4 = repuestoUseCase.registrarRepuesto(
+                "FA-KIA-SP23", "Filtro de Aire Motor Sportage", CategoriaRepuesto.FILTROS, "K&N",
+                6, 3, new BigDecimal("75.00"), new BigDecimal("42.00"), "Estante A-03");
+
+        Repuesto rep5 = repuestoUseCase.registrarRepuesto(
+                "BAT-BOS-S5", "Batería Libre Mantenimiento S5 12V 70Ah", CategoriaRepuesto.ELECTRICO_ILUMINACION, "Bosch",
+                2, 3, new BigDecimal("420.00"), new BigDecimal("310.00"), "Baterías E-01"); // En bajo stock
+
+        // 5. Orden de Trabajo en proceso para demostración
+        OrdenTrabajo otDemo = ordenTrabajoUseCase.abrirOrden(
+                hilux.getId(),
+                "Mantenimiento preventivo 70,000 km, afinamiento electrónico y revisión de frenos",
+                LocalDateTime.now().plusDays(1),
+                "Cliente solicita entrega antes de las 18:00 hrs"
+        );
+
+        // Asignar mecánico
+        ordenTrabajoUseCase.asignarMecanico(otDemo.getId(), mec1.getId(), "Se confirma necesidad de afinamiento, cambio de aceite y purgado de frenos.");
+
+        // Agregar servicios de mano de obra
+        ordenTrabajoUseCase.agregarServicio(otDemo.getId(), "Servicio de afinamiento y cambio de fluidos", new BigDecimal("120.00"));
+        ordenTrabajoUseCase.agregarServicio(otDemo.getId(), "Calibración y limpieza de frenos delanteros y posteriores", new BigDecimal("80.00"));
+
+        // Agregar repuestos (descuenta stock automáticamente en almacén)
+        ordenTrabajoUseCase.agregarRepuesto(otDemo.getId(), rep1.getId(), 1);
+        ordenTrabajoUseCase.agregarRepuesto(otDemo.getId(), rep2.getId(), 1);
+
+        System.out.println(">>> [AutoFix Pro] Datos precargados exitosamente:");
+        System.out.println(">>> - 3 Clientes, 3 Vehículos, 4 Mecánicos especializados, 5 Repuestos en catálogo.");
+        System.out.println(">>> - 1 Orden de Trabajo activa en taller (Código: " + otDemo.getCodigoOT() + ") con servicios y repuestos asignados.");
     }
 }
