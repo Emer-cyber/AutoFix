@@ -127,6 +127,16 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void inicializarAutoFixPro() {
+        // 0. Usuarios de AutoFix Pro para inicio de sesión con JWT
+        if (!usuarioRepository.existePorUsername("admin")) {
+            autenticacionUseCase.registrarUsuario(
+                    "admin", "admin123", "Ing. Carlos Quispe (Jefe de Taller)", "admin@autofix.pe", Rol.ADMIN);
+            autenticacionUseCase.registrarUsuario(
+                    "mecanico", "mecanico123", "Marco Valdivia (Técnico Diésel)", "mecanico@autofix.pe", Rol.MECANICO);
+            autenticacionUseCase.registrarUsuario(
+                    "cajero", "cajero123", "Edgar Mamani (Recepción & Caja)", "cajero@autofix.pe", Rol.CAJERO);
+        }
+
         if (!clienteUseCase.listarTodos().isEmpty()) {
             return;
         }

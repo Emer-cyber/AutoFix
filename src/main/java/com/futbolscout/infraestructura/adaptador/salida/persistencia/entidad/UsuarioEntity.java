@@ -31,7 +31,7 @@ public class UsuarioEntity {
     private String email;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 40)
     private Rol rol;
 
     private boolean activo;

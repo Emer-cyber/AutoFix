@@ -28,7 +28,7 @@
             </a>
 
             <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-dark border border-secondary text-light px-2 py-1 small d-none d-md-inline-block">
+                <span class="badge bg-dark border border-secondary text-light px-2 py-1 small d-none d-lg-inline-block">
                     <i class="fa-solid fa-graduation-cap text-warning me-1"></i> Tecsup Arequipa - Semestre 4
                 </span>
                 
@@ -36,7 +36,18 @@
                     <i class="fa-solid fa-code"></i> <span class="d-none d-sm-inline">Swagger OpenAPI</span>
                 </a>
 
-                <button class="btn btn-sm btn-primary fw-semibold d-flex align-items-center gap-1 shadow-sm" onclick="abrirModalNuevaOT()">
+                <div id="authStatusBox" class="d-flex align-items-center gap-2 ms-1 border-start ps-2 border-secondary">
+                    <span id="userBadge" class="badge bg-secondary">Invitado</span>
+                    <span id="userName" class="text-white small fw-semibold d-none d-xl-inline">Sin sesión</span>
+                    <button id="btnLogin" class="btn btn-sm btn-warning fw-semibold" onclick="abrirModalLogin()">
+                        <i class="fa-solid fa-right-to-bracket me-1"></i> Iniciar Sesión
+                    </button>
+                    <button id="btnLogout" class="btn btn-sm btn-outline-danger d-none" onclick="cerrarSesion()">
+                        <i class="fa-solid fa-right-from-bracket me-1"></i> Salir
+                    </button>
+                </div>
+
+                <button class="btn btn-sm btn-primary fw-semibold d-flex align-items-center gap-1 shadow-sm ms-2" onclick="abrirModalNuevaOT()">
                     <i class="fa-solid fa-plus-circle"></i> Nueva Orden de Trabajo
                 </button>
             </div>
@@ -874,6 +885,53 @@
                         <div class="text-end mt-4">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                             <button type="submit" class="btn btn-primary fw-bold">Registrar Técnico</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 11: Inicio de Sesión JWT -->
+    <div class="modal fade" id="modalLogin" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header modal-header-af">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-lock me-2"></i>Iniciar Sesión - AutoFix Pro</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formLogin" onsubmit="ejecutarLogin(event)">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Usuario / Username *</label>
+                            <input type="text" id="loginUsername" class="form-control" placeholder="Ej: admin, mecanico, cajero" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Contraseña *</label>
+                            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                        </div>
+
+                        <!-- Botones de Acceso Rápido para Demostración / Sustentación -->
+                        <div class="p-3 bg-light rounded-3 border mb-3">
+                            <span class="small fw-bold text-muted d-block mb-2">⚡ Acceso Rápido para Sustentación:</span>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-xs btn-outline-danger" onclick="seleccionarCredencialDemo('admin', 'admin123')">
+                                    <i class="fa-solid fa-user-shield me-1"></i> Jefe Taller (admin)
+                                </button>
+                                <button type="button" class="btn btn-xs btn-outline-primary" onclick="seleccionarCredencialDemo('mecanico', 'mecanico123')">
+                                    <i class="fa-solid fa-wrench me-1"></i> Mecánico
+                                </button>
+                                <button type="button" class="btn btn-xs btn-outline-success" onclick="seleccionarCredencialDemo('cajero', 'cajero123')">
+                                    <i class="fa-solid fa-receipt me-1"></i> Cajero
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-warning fw-bold px-4">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i> Entrar
+                            </button>
                         </div>
                     </form>
                 </div>

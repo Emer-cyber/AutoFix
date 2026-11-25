@@ -6,6 +6,123 @@
 
 const API_BASE = '/api/v1';
 
+// Variables de autenticación JWT
+let currentUser = null;
+let authToken = localStorage.getItem('autofix_jwt') || null;
+
+function getAuthHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    if (authToken) {
+        headers['Authorization'] = `Bearer ${authToken}`;
+    }
+    return headers;
+}
+
+function cargarEstadoAuth() {
+    const storedUser = localStorage.getItem('autofix_user');
+    if (storedUser && authToken) {
+        try {
+            currentUser = JSON.parse(storedUser);
+            actualizarNavbarAuth();
+        } catch (e) {
+            cerrarSesion();
+        }
+    } else {
+        actualizarNavbarAuth();
+    }
+}
+
+function actualizarNavbarAuth() {
+    const userBadge = document.getElementById('userBadge');
+    const userName = document.getElementById('userName');
+    const btnLogin = document.getElementById('btnLogin');
+    const btnLogout = document.getElementById('btnLogout');
+
+    if (!userBadge || !userName) return;
+
+    if (currentUser && authToken) {
+        let badgeColor = 'bg-primary';
+        let rolEtiqueta = currentUser.rol || 'USUARIO';
+        if (currentUser.rol === 'ADMIN' || currentUser.rol === 'JEFE_TALLER' || currentUser.rol === 'ORGANIZADOR') {
+            badgeColor = 'bg-danger';
+            rolEtiqueta = 'Jefe Taller';
+        } else if (currentUser.rol === 'MECANICO' || currentUser.rol === 'ARBITRO') {
+            badgeColor = 'bg-info text-dark';
+            rolEtiqueta = 'Mecánico';
+        } else if (currentUser.rol === 'CAJERO' || currentUser.rol === 'VISOR') {
+            badgeColor = 'bg-success';
+            rolEtiqueta = 'Cajero / Recepción';
+        }
+
+        userBadge.className = `badge ${badgeColor}`;
+        userBadge.textContent = rolEtiqueta;
+        userName.textContent = currentUser.nombreCompleto || currentUser.username;
+        if (btnLogin) btnLogin.classList.add('d-none');
+        if (btnLogout) btnLogout.classList.remove('d-none');
+    } else {
+        userBadge.className = 'badge bg-secondary';
+        userBadge.textContent = 'Invitado';
+        userName.textContent = 'Sin sesión';
+        if (btnLogin) btnLogin.classList.remove('d-none');
+        if (btnLogout) btnLogout.classList.add('d-none');
+    }
+}
+
+function abrirModalLogin() {
+    document.getElementById('formLogin').reset();
+    new bootstrap.Modal(document.getElementById('modalLogin')).show();
+}
+
+function seleccionarCredencialDemo(user, pass) {
+    document.getElementById('loginUsername').value = user;
+    document.getElementById('loginPassword').value = pass;
+}
+
+async function ejecutarLogin(event) {
+    event.preventDefault();
+    const user = document.getElementById('loginUsername').value.trim();
+    const pass = document.getElementById('loginPassword').value.trim();
+
+    try {
+        const res = await fetch(`${API_BASE}/autenticacion/login`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ username: user, password: pass })
+        });
+
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Credenciales incorrectas');
+        }
+
+        const data = await res.json();
+        authToken = data.token;
+        currentUser = {
+            username: data.username,
+            nombreCompleto: data.nombreCompleto,
+            rol: data.rol
+        };
+
+        localStorage.setItem('autofix_jwt', authToken);
+        localStorage.setItem('autofix_user', JSON.stringify(currentUser));
+
+        actualizarNavbarAuth();
+        showToast(`Bienvenido, ${currentUser.nombreCompleto} (${currentUser.rol})`, 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalLogin')).hide();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+function cerrarSesion() {
+    authToken = null;
+    currentUser = null;
+    localStorage.removeItem('autofix_jwt');
+    localStorage.removeItem('autofix_user');
+    actualizarNavbarAuth();
+    showToast('Sesión cerrada. Modo invitado activo.', 'info');
+}
+
 // Variables de estado local en memoria
 let listaOTsGlobal = [];
 let listaRepuestosGlobal = [];
@@ -19,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function inicializarApp() {
+    cargarEstadoAuth();
     await Promise.all([
         cargarKanbanOTs(),
         cargarVehiculosYClientes(),
@@ -261,7 +379,7 @@ async function guardarNuevaOT(event) {
     try {
         const res = await fetch(`${API_BASE}/ordenes-trabajo`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify({
                 vehiculoId: parseInt(vehiculoId),
                 fallaReportada: falla,
@@ -312,7 +430,7 @@ async function guardarAsignacionMecanico(event) {
     try {
         const res = await fetch(`${API_BASE}/ordenes-trabajo/${otId}/asignar-mecanico`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify({
                 mecanicoId: parseInt(mecanicoId),
                 diagnosticoInicial: diag
@@ -351,7 +469,7 @@ async function guardarServicioManoObra(event) {
     try {
         const res = await fetch(`${API_BASE}/ordenes-trabajo/${otId}/servicios`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify({
                 descripcion: desc,
                 costo: parseFloat(costo)
@@ -414,7 +532,7 @@ async function guardarRepuestoEnOT(event) {
     try {
         const res = await fetch(`${API_BASE}/ordenes-trabajo/${otId}/repuestos`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify({
                 repuestoId: parseInt(repuestoId),
                 cantidad: parseInt(cant)
@@ -661,7 +779,7 @@ async function guardarNuevoRepuesto(event) {
     try {
         const res = await fetch(`${API_BASE}/repuestos`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify(payload)
         });
         if (!res.ok) {
@@ -691,7 +809,7 @@ async function guardarReabastecimiento(event) {
     try {
         const res = await fetch(`${API_BASE}/repuestos/${id}/ingreso-stock`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify({ cantidad: parseInt(cant) })
         });
         if (!res.ok) {
@@ -790,7 +908,7 @@ async function guardarNuevoVehiculo(event) {
     try {
         const res = await fetch(`${API_BASE}/vehiculos`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify(payload)
         });
         if (!res.ok) {
@@ -824,7 +942,7 @@ async function guardarNuevoCliente(event) {
     try {
         const res = await fetch(`${API_BASE}/clientes`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify(payload)
         });
         if (!res.ok) {
@@ -911,7 +1029,7 @@ async function guardarNuevoMecanico(event) {
     try {
         const res = await fetch(`${API_BASE}/mecanicos`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify(payload)
         });
         if (!res.ok) {
@@ -930,7 +1048,7 @@ async function toggleEstadoMecanico(id, estadoActual) {
     try {
         const res = await fetch(`${API_BASE}/mecanicos/${id}/estado`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: getAuthHeaders(),
             body: JSON.stringify({ activo: !estadoActual })
         });
         if (!res.ok) throw new Error('Error al cambiar estado del mecánico');
