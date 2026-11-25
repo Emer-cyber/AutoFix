@@ -1,0 +1,28 @@
+# Maven & Build artifacts
+target/
+*.class
+
+# Local database files
+data/
+*.db
+*.mv.db
+*.trace.db
+
+# Log files
+*.log
+
+# IDE & Tooling
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="100%" height="100%">
+  <defs>
+    <clipPath id="cristalClip">
+      <path d="M50 5 L92 20 L92 65 C92 95 50 115 50 115 C50 115 8 95 8 65 L8 20 Z" />
+    </clipPath>
+  </defs>
+  <path d="M50 5 L92 20 L92 65 C92 95 50 115 50 115 C50 115 8 95 8 65 L8 20 Z" fill="#0284c7" stroke="#ffffff" stroke-width="3" />
+  <g clip-path="url(#cristalClip)">
+    <rect x="0" y="0" width="100" height="30" fill="#0369a1" />
+    <polygon points="50,10 52,15 57,15 53,18 55,23 50,20 45,23 47,18 43,15 48,15" fill="#facc15" />
+    <polygon points="32,12 34,17 39,17 35,20 37,25 32,22 27,25 29,20 25,17 30,17" fill="#facc15" />
+    <polygon points="68,12 70,17 75,17 71,20 73,25 68,22 63,25 65,20 61,17 66,17" fill="#facc15" />
+    <circle cx="50" cy="65" r="28" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+    <text x="50" y="74" fill="#0284c7" font-family="'Impact', 'Arial Black', sans-serif" font-weight="900" font-size="26" text-anchor="middle" letter-spacing="1">SC</text>
+  </g>
+</svg>
