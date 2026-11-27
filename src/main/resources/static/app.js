@@ -145,17 +145,74 @@ async function ejecutarLoginPortal(event) {
     }
 }
 
-function probarPlacaDemo(placa) {
-    const input = document.getElementById('inputPlacaCliente');
-    if (input) {
-        input.value = placa;
-        consultarSeguimientoCliente();
+function onPlacaSerieInput(e) {
+    const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    e.target.value = val;
+    if (val.length >= 3) {
+        const inNumero = document.getElementById('inputPlacaNumero');
+        if (inNumero) inNumero.focus();
     }
 }
 
+function onPlacaNumeroInput(e) {
+    const val = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    e.target.value = val;
+}
+
+function onPlacaNumeroKeyDown(e) {
+    if (e.key === 'Backspace' && !e.target.value) {
+        const inSerie = document.getElementById('inputPlacaSerie');
+        if (inSerie) inSerie.focus();
+    }
+}
+
+function onPlacaPaste(e) {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData).getData('text').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (pasted.length >= 3) {
+        const serie = pasted.substring(0, 3);
+        const numero = pasted.substring(3, 7);
+        const inSerie = document.getElementById('inputPlacaSerie');
+        const inNumero = document.getElementById('inputPlacaNumero');
+        if (inSerie) inSerie.value = serie;
+        if (inNumero) {
+            inNumero.value = numero;
+            inNumero.focus();
+        }
+    }
+}
+
+function probarPlacaDemo(placa) {
+    const partes = placa.split('-');
+    const inSerie = document.getElementById('inputPlacaSerie');
+    const inNumero = document.getElementById('inputPlacaNumero');
+    if (inSerie && inNumero && partes.length === 2) {
+        inSerie.value = partes[0].toUpperCase();
+        inNumero.value = partes[1].toUpperCase();
+    } else {
+        const input = document.getElementById('inputPlacaCliente');
+        if (input) input.value = placa;
+    }
+    consultarSeguimientoCliente();
+}
+
 async function consultarSeguimientoCliente() {
+    let placa = '';
+    const inSerie = document.getElementById('inputPlacaSerie');
+    const inNumero = document.getElementById('inputPlacaNumero');
     const inputPlaca = document.getElementById('inputPlacaCliente');
-    const placa = (inputPlaca ? inputPlaca.value : '').toUpperCase().trim();
+
+    if (inSerie && inNumero && (inSerie.value || inNumero.value)) {
+        const s = inSerie.value.toUpperCase().trim();
+        const n = inNumero.value.toUpperCase().trim();
+        if (!s || !n) {
+            showToast('Por favor ingrese la serie y número de placa (ej: V7A y 456)', 'warning');
+            return;
+        }
+        placa = `${s}-${n}`;
+    } else if (inputPlaca && inputPlaca.value) {
+        placa = inputPlaca.value.toUpperCase().trim();
+    }
 
     if (!placa) {
         showToast('Por favor ingrese la placa del vehículo', 'warning');
