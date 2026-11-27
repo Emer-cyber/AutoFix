@@ -73,6 +73,26 @@ function seleccionarCredencialPortal(user, pass) {
     if (p) p.value = pass;
 }
 
+function togglePasswordVisibility() {
+    const input = document.getElementById('portalLoginPassword');
+    const icon = document.getElementById('iconTogglePassword');
+    if (!input || !icon) return;
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+        icon.classList.remove('text-secondary');
+        icon.classList.add('text-danger');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+        icon.classList.remove('text-danger');
+        icon.classList.add('text-secondary');
+    }
+}
+
 function mostrarDashboardTaller() {
     const viewPortal = document.getElementById('viewPortalAcceso');
     const viewDashboard = document.getElementById('viewDashboardTaller');
