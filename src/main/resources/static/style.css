@@ -22,7 +22,167 @@ body {
     min-height: 100vh;
 }
 
-/* Navbar */
+/* ========================================================
+   PORTAL DE ACCESO DUAL (BIENVENIDA)
+   ======================================================== */
+.portal-wrapper {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 20%, rgba(2, 132, 199, 0.25) 0%, rgba(15, 23, 42, 0.95) 70%, #090d16 100%),
+                linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.portal-card {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    max-width: 650px;
+    width: 100%;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.portal-header {
+    background: linear-gradient(135deg, #090d16 0%, #0f172a 60%, #1e293b 100%);
+    padding: 2rem 2rem 1.25rem 2rem;
+    text-align: center;
+    border-bottom: 2px solid var(--af-cyan-accent);
+}
+
+.portal-nav .nav-link {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #64748b;
+    padding: 1rem 1.5rem;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    transition: all 0.25s ease;
+}
+
+.portal-nav .nav-link:hover {
+    color: var(--af-cyan-accent);
+    background-color: #f8fafc;
+}
+
+.portal-nav .nav-link.active {
+    color: var(--af-cyan-accent);
+    background-color: #ffffff;
+    border-bottom: 3px solid var(--af-cyan-accent);
+}
+
+.plate-badge-input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: center;
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    color: #0f172a;
+    transition: all 0.2s ease;
+}
+
+.plate-badge-input:focus {
+    border-color: var(--af-cyan-accent);
+    box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
+    background: #ffffff;
+}
+
+/* Stepper de Seguimiento para Clientes */
+.stepper-container {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    margin: 2.5rem 0 1.5rem 0;
+}
+
+.stepper-container::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    right: 40px;
+    height: 4px;
+    background-color: #e2e8f0;
+    z-index: 1;
+}
+
+.stepper-progress {
+    position: absolute;
+    top: 20px;
+    left: 40px;
+    height: 4px;
+    background: linear-gradient(90deg, #10b981 0%, #0284c7 100%);
+    z-index: 2;
+    transition: width 0.4s ease;
+}
+
+.step-item {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+    flex: 1;
+}
+
+.step-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 3px solid #cbd5e1;
+    color: #64748b;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.5rem auto;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+.step-completed .step-circle {
+    background-color: #10b981;
+    border-color: #10b981;
+    color: #ffffff;
+}
+
+.step-active .step-circle {
+    background-color: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.3);
+    animation: pulseStep 2s infinite;
+}
+
+@keyframes pulseStep {
+    0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+    70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+.step-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #475569;
+}
+
+.step-active .step-title {
+    color: #0284c7;
+}
+
+.step-completed .step-title {
+    color: #10b981;
+}
+
+/* ========================================================
+   NAVBAR & DASHBOARD PRINCIPAL
+   ======================================================== */
 .af-navbar {
     background: linear-gradient(135deg, #090d16 0%, #0f172a 60%, #1e293b 100%);
     border-bottom: 2px solid rgba(56, 189, 248, 0.3);
@@ -221,4 +381,417 @@ body {
     bottom: 1.5rem;
     right: 1.5rem;
     z-index: 1090;
+}
+
+
+/* ========================================================
+   PORTAL DUAL DE BIENVENIDA (ESTILO CLEANRIDE / AUTOFIX PRO)
+   ======================================================== */
+.portal-hero-container {
+    min-height: 100vh;
+    background: linear-gradient(105deg, rgba(10, 15, 26, 0.88) 0%, rgba(15, 23, 42, 0.75) 55%, rgba(2, 6, 23, 0.92) 100%),
+                url('/img/portal-hero.jpg') no-repeat center center / cover fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.25rem;
+    position: relative;
+    overflow-x: hidden;
+}
+
+.portal-hero-container::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at 80% 30%, rgba(220, 38, 38, 0.08) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+.portal-left-branding {
+    padding: 1.5rem 2rem 1.5rem 1rem;
+    color: #ffffff;
+}
+
+.hero-headline {
+    font-size: 3.2rem;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.5px;
+    margin-bottom: 1.25rem;
+}
+
+.hero-headline .text-accent-red {
+    color: #ef4444;
+    text-shadow: 0 0 25px rgba(239, 68, 68, 0.4);
+}
+
+.hero-feature-circles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 2rem;
+}
+
+.feature-circle-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 82px;
+}
+
+.circle-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: #ffffff;
+    margin-bottom: 0.5rem;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.feature-circle-item:hover .circle-icon-box {
+    transform: translateY(-3px);
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.circle-icon-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    line-height: 1.2;
+}
+
+.hero-calligraphy {
+    font-family: 'Brush Script MT', cursive, sans-serif;
+    font-size: 2.2rem;
+    color: rgba(255, 255, 255, 0.75);
+    margin-top: 2.5rem;
+    letter-spacing: 1px;
+}
+
+/* Tarjeta Flotante Blanca Estilo CleanRide */
+.cleanride-login-card {
+    background: #ffffff;
+    border-radius: 34px;
+    box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.15);
+    padding: 2.5rem 2.25rem 1.85rem 2.25rem;
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    transition: max-width 0.3s ease;
+}
+
+.cleanride-login-card.expanded {
+    max-width: 560px;
+}
+
+.cleanride-card-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.card-title-welcome {
+    font-size: 1.95rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.5px;
+    margin-bottom: 0.3rem;
+}
+
+.card-title-welcome .text-red {
+    color: #dc2626;
+}
+
+.card-subtitle {
+    color: #64748b;
+    font-size: 0.88rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Pill Toggle Switcher (Exacto al diseño: Customer vs Partner) */
+.pill-toggle-wrapper {
+    background: #f1f5f9;
+    border-radius: 9999px;
+    padding: 4px;
+    display: flex;
+    gap: 4px;
+    margin-bottom: 1.75rem;
+    border: 1px solid #e2e8f0;
+}
+
+.pill-toggle-btn {
+    flex: 1;
+    padding: 0.65rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.pill-toggle-btn.active {
+    background: #ffffff;
+    color: #dc2626;
+    border: 1.5px solid #dc2626;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.15);
+}
+
+.pill-toggle-btn:hover:not(.active) {
+    color: #0f172a;
+}
+
+/* Campos de entrada con icono */
+.cleanride-input-group {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.cleanride-input-group:focus-within {
+    border-color: #dc2626;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.cleanride-input-icon {
+    color: #94a3b8;
+    font-size: 1.1rem;
+    min-width: 20px;
+    text-align: center;
+}
+
+.cleanride-input-group:focus-within .cleanride-input-icon {
+    color: #dc2626;
+}
+
+.cleanride-input-field {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+.cleanride-input-field::placeholder {
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+/* Placa con formato especial */
+.cleanride-input-placa {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #0f172a;
+}
+
+/* Botón Rojo Primario (Login / Consultar) */
+.btn-cleanride-red {
+    width: 100%;
+    border-radius: 9999px;
+    padding: 0.85rem 1.5rem;
+    background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+    color: #ffffff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: none;
+    box-shadow: 0 8px 20px -3px rgba(220, 38, 38, 0.4);
+    transition: all 0.25s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+
+.btn-cleanride-red:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -4px rgba(220, 38, 38, 0.55);
+    color: #ffffff;
+}
+
+/* Accesos rápidos Demo de Sustentación */
+.demo-accounts-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.btn-demo-pill {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-demo-pill:hover {
+    border-color: #dc2626;
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+/* Footer de la tarjeta con 3 características del diseño */
+.cleanride-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-top: 1.5rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid #f1f5f9;
+}
+
+.card-footer-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.card-footer-icon {
+    font-size: 1.35rem;
+    color: #0f172a;
+    margin-bottom: 0.35rem;
+}
+
+.card-footer-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #64748b;
+    line-height: 1.1;
+}
+
+/* Stepper y Resultados para el Cliente */
+.customer-tracking-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 1.25rem;
+    margin-top: 1.25rem;
+}
+
+.stepper-progress-box {
+    margin: 1.5rem 0 1.25rem 0;
+    position: relative;
+}
+
+.stepper-track {
+    position: absolute;
+    top: 20px;
+    left: 25px;
+    right: 25px;
+    height: 4px;
+    background-color: #e2e8f0;
+    z-index: 1;
+}
+
+.stepper-track-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981 0%, #dc2626 100%);
+    transition: width 0.4s ease;
+}
+
+.stepper-steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+}
+
+.step-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 65px;
+}
+
+.step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #f1f5f9;
+    border: 2.5px solid #cbd5e1;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.step-node.completed .step-circle {
+    background-color: #10b981;
+    border-color: #059669;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);
+}
+
+.step-node.active .step-circle {
+    background-color: #dc2626;
+    border-color: #ef4444;
+    color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.25);
+    animation: pulseActiveRed 2s infinite;
+}
+
+@keyframes pulseActiveRed {
+    0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+.step-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #64748b;
+    margin-top: 0.45rem;
+    line-height: 1.15;
+}
+
+.step-node.completed .step-label {
+    color: #10b981;
+}
+
+.step-node.active .step-label {
+    color: #dc2626;
+    font-weight: 800;
 }

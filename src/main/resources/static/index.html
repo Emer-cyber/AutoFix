@@ -16,8 +16,270 @@
 </head>
 <body>
 
-    <!-- Navbar Principal -->
-    <nav class="navbar navbar-expand-lg navbar-dark af-navbar sticky-top py-2 shadow-sm">
+    <!-- ========================================================
+         VISTA 1: PORTAL DE BIENVENIDA (DISEÑO CLEANRIDE / AUTOFIX PRO)
+         ======================================================== -->
+    <div id="viewPortalAcceso" class="portal-hero-container">
+        <div class="container-fluid" style="max-width: 1240px; position: relative; z-index: 10;">
+            <div class="row align-items-center g-4">
+                
+                <!-- Columna Izquierda: Hero Branding & Propuesta de Valor Automotriz -->
+                <div class="col-12 col-lg-7 d-none d-lg-block portal-left-branding">
+                    <div class="d-inline-flex align-items-center gap-2 mb-4">
+                        <img src="/img/autofix-logo.svg" alt="AutoFix Pro Logo" style="height: 52px; width: 52px;" class="af-logo-glow">
+                        <div>
+                            <span class="fs-3 fw-bold text-white tracking-wide">AutoFix <span class="text-danger">Pro</span></span>
+                            <span class="d-block text-secondary small fw-semibold" style="letter-spacing: 2px; font-size: 0.72rem;">SISTEMA INTEGRAL DE TALLER &amp; OT</span>
+                        </div>
+                    </div>
+
+                    <h1 class="hero-headline text-white">
+                        Mantenimiento <br>
+                        <span class="text-accent-red">Impecable</span> <br>
+                        Cada Día
+                    </h1>
+
+                    <p class="text-slate-300 fs-5 mb-4" style="max-width: 500px; line-height: 1.5;">
+                        Servicios mecánicos especializados, control de repuestos y seguimiento de órdenes de trabajo en tiempo real para tu vehículo.
+                    </p>
+
+                    <!-- 4 Iconos Circulares Idénticos al Diseño -->
+                    <div class="hero-feature-circles">
+                        <div class="feature-circle-item">
+                            <div class="circle-icon-box">
+                                <i class="fa-solid fa-laptop-medical"></i>
+                            </div>
+                            <span class="circle-icon-label">Diagnóstico Digital</span>
+                        </div>
+                        <div class="feature-circle-item">
+                            <div class="circle-icon-box">
+                                <i class="fa-solid fa-gears"></i>
+                            </div>
+                            <span class="circle-icon-label">Repuestos OEM</span>
+                        </div>
+                        <div class="feature-circle-item">
+                            <div class="circle-icon-box">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+                            <span class="circle-icon-label">Garantía Total</span>
+                        </div>
+                        <div class="feature-circle-item">
+                            <div class="circle-icon-box">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <span class="circle-icon-label">Servicio Rápido</span>
+                        </div>
+                    </div>
+
+                    <div class="hero-calligraphy">Drive Safe, Live Better</div>
+
+                    <div class="mt-4">
+                        <span class="badge bg-dark bg-opacity-75 border border-secondary text-light px-3 py-2 small">
+                            <i class="fa-solid fa-graduation-cap text-warning me-1"></i> Tecsup Arequipa &bull; Semestre 4 &bull; 2 Integrantes
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Tarjeta Flotante Blanca Estilo CleanRide -->
+                <div class="col-12 col-lg-5">
+                    <div class="cleanride-login-card" id="mainLoginCard">
+                        
+                        <!-- Barra Superior de la Tarjeta -->
+                        <div class="cleanride-card-topbar">
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 small fw-bold">
+                                <i class="fa-solid fa-shield-halved me-1"></i> AutoFix Pro
+                            </span>
+                            <a href="/swagger-ui/index.html" target="_blank" class="small text-danger text-decoration-none fw-bold">
+                                <i class="fa-solid fa-code me-1"></i> Swagger API
+                            </a>
+                        </div>
+
+                        <!-- Encabezado de Bienvenida -->
+                        <h2 class="card-title-welcome" id="portalCardTitle">Bienvenido <span class="text-red">AutoFix</span></h2>
+                        <p class="card-subtitle" id="portalCardSubtitle">Consulta el avance de tu vehículo o accede al sistema del taller</p>
+
+                        <!-- Toggle Dual Exacto al Diseño (Customer vs Partner) -->
+                        <div class="pill-toggle-wrapper">
+                            <button type="button" class="pill-toggle-btn active" id="tabBtnCliente" onclick="cambiarTabPortal('cliente')">
+                                <i class="fa-solid fa-user"></i> Cliente
+                            </button>
+                            <button type="button" class="pill-toggle-btn" id="tabBtnTrabajador" onclick="cambiarTabPortal('trabajador')">
+                                <i class="fa-solid fa-store"></i> Personal Taller
+                            </button>
+                        </div>
+
+                        <!-- PESTAÑA 1: CLIENTES (BÚSQUEDA POR PLACA) -->
+                        <div id="portalTabCliente">
+                            <form onsubmit="ejecutarConsultaPlaca(event)">
+                                <div class="cleanride-input-group">
+                                    <i class="fa-solid fa-car-side cleanride-input-icon"></i>
+                                    <input type="text" id="inputPlacaCliente" class="cleanride-input-field cleanride-input-placa" placeholder="Placa (ej: V7A-456)" maxlength="8" required>
+                                </div>
+
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <button type="button" class="btn btn-link p-0 small text-danger text-decoration-none fw-semibold" onclick="probarPlacaDemo('V7A-456')">
+                                        <i class="fa-solid fa-bolt me-1"></i> Probar con placa demo: V7A-456
+                                    </button>
+                                </div>
+
+                                <button type="submit" class="btn-cleanride-red">
+                                    Consultar Estado <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </form>
+
+                            <!-- Contenedor de Resultado en Tiempo Real para el Cliente -->
+                            <div id="portalResultadoCliente" class="d-none">
+                                <div class="customer-tracking-box">
+                                    <!-- Banner de estado con avance -->
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <div>
+                                            <span class="small text-muted fw-bold text-uppercase d-block" style="font-size: 0.68rem;">Estado del Vehículo</span>
+                                            <h6 class="fw-bold mb-0 text-danger" id="clienteEstadoTexto">EN REPARACIÓN</h6>
+                                        </div>
+                                        <span class="badge bg-danger rounded-pill px-3 py-1 small fw-bold" id="clienteBadgePorcentaje">65% de avance</span>
+                                    </div>
+
+                                    <!-- Stepper horizontal de 5 pasos -->
+                                    <div class="stepper-progress-box">
+                                        <div class="stepper-track">
+                                            <div class="stepper-track-fill" id="stepperTrackFill" style="width: 60%;"></div>
+                                        </div>
+                                        <div class="stepper-steps">
+                                            <div class="step-node" id="step1">
+                                                <div class="step-circle"><i class="fa-solid fa-clipboard-check"></i></div>
+                                                <span class="step-label">Recepción</span>
+                                            </div>
+                                            <div class="step-node" id="step2">
+                                                <div class="step-circle"><i class="fa-solid fa-stethoscope"></i></div>
+                                                <span class="step-label">Diagnóstico</span>
+                                            </div>
+                                            <div class="step-node" id="step3">
+                                                <div class="step-circle"><i class="fa-solid fa-wrench"></i></div>
+                                                <span class="step-label">Reparación</span>
+                                            </div>
+                                            <div class="step-node" id="step4">
+                                                <div class="step-circle"><i class="fa-solid fa-shield-halved"></i></div>
+                                                <span class="step-label">Calidad</span>
+                                            </div>
+                                            <div class="step-node" id="step5">
+                                                <div class="step-circle"><i class="fa-solid fa-flag-checkered"></i></div>
+                                                <span class="step-label">Listo</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Datos del vehículo & OT -->
+                                    <div class="p-2 bg-white rounded-3 border mb-2 small">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="text-muted">Vehículo:</span>
+                                            <strong class="text-dark" id="clienteDetalleAuto">Toyota Corolla</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="text-muted">Placa / Propietario:</span>
+                                            <span><span class="badge-placa" id="clienteDetallePlaca">V7A-456</span> &bull; <span id="clienteDetallePropietario">Juan Perez</span></span>
+                                        </div>
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <span class="text-muted">Orden de Trabajo:</span>
+                                            <span class="ot-code" id="clienteDetalleCodigoOT">#OT-2611-1001</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <span class="text-muted">Técnico a cargo:</span>
+                                            <strong class="text-primary" id="clienteDetalleTecnico">Carlos Quispe</strong>
+                                        </div>
+                                    </div>
+
+                                    <!-- Servicios y Repuestos -->
+                                    <div class="p-2 bg-white rounded-3 border mb-2 small">
+                                        <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-wrench text-danger me-1"></i> Trabajos &amp; Repuestos:</div>
+                                        <ul class="list-unstyled mb-0" id="clienteListaServicios">
+                                            <li class="text-muted">Cargando...</li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Total a Pagar -->
+                                    <div class="d-flex justify-content-between align-items-center pt-1 border-top">
+                                        <span class="fw-bold text-slate-700 small">Total Presupuestado:</span>
+                                        <span class="fs-5 fw-bold text-success" id="clienteTotalPagar">S/ 420.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PESTAÑA 2: PERSONAL DE TALLER (LOGIN DE TRABAJADORES) -->
+                        <div id="portalTabTrabajador" class="d-none">
+                            <form onsubmit="ejecutarLoginPortal(event)">
+                                <div class="cleanride-input-group">
+                                    <i class="fa-solid fa-user cleanride-input-icon"></i>
+                                    <input type="text" id="portalLoginUsername" class="cleanride-input-field" placeholder="Usuario (admin, mecanico, cajero)" required>
+                                </div>
+
+                                <div class="cleanride-input-group">
+                                    <i class="fa-solid fa-lock cleanride-input-icon"></i>
+                                    <input type="password" id="portalLoginPassword" class="cleanride-input-field" placeholder="Contraseña" required>
+                                </div>
+
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="checkRecordar" checked>
+                                        <label class="form-check-label small text-muted" for="checkRecordar">Recordar sesión</label>
+                                    </div>
+                                    <span class="small text-danger fw-semibold">AutoFix Security</span>
+                                </div>
+
+                                <!-- Cuentas Demo de 1-Clic para la Sustentación -->
+                                <div class="demo-accounts-box">
+                                    <div class="small fw-bold text-secondary mb-1">
+                                        <i class="fa-solid fa-bolt text-warning me-1"></i> Accesos Demo para Sustentación:
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <button type="button" class="btn-demo-pill" onclick="seleccionarCredencialPortal('admin', 'admin123')">
+                                            🛡️ Jefe Taller (admin)
+                                        </button>
+                                        <button type="button" class="btn-demo-pill" onclick="seleccionarCredencialPortal('mecanico', 'mecanico123')">
+                                            🔧 Mecánico (mecanico)
+                                        </button>
+                                        <button type="button" class="btn-demo-pill" onclick="seleccionarCredencialPortal('cajero', 'cajero123')">
+                                            🧾 Cajero (cajero)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn-cleanride-red">
+                                    Ingresar al Sistema <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Footer con las 3 características del diseño CleanRide -->
+                        <div class="cleanride-card-footer">
+                            <div class="card-footer-item">
+                                <i class="fa-solid fa-calendar-check card-footer-icon"></i>
+                                <span class="card-footer-label">Seguimiento en Vivo</span>
+                            </div>
+                            <div class="card-footer-item">
+                                <i class="fa-solid fa-shield-halved card-footer-icon"></i>
+                                <span class="card-footer-label">Control Calidad</span>
+                            </div>
+                            <div class="card-footer-item">
+                                <i class="fa-solid fa-award card-footer-icon"></i>
+                                <span class="card-footer-label">Garantía Total</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         VISTA 2: DASHBOARD DE GESTIÓN DE TALLER & OT (TRABAJADORES)
+         ======================================================== -->
+    <div id="viewDashboardTaller" class="d-none">
+
+        <!-- Navbar Principal -->
+        <nav class="navbar navbar-expand-lg navbar-dark af-navbar sticky-top py-2 shadow-sm">
         <div class="container-fluid px-4">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold py-0" href="#">
                 <img src="/img/autofix-logo.svg" alt="AutoFix Pro Logo" style="height: 44px; width: 44px;" class="af-logo-glow">
@@ -43,7 +305,10 @@
                         <i class="fa-solid fa-right-to-bracket me-1"></i> Iniciar Sesión
                     </button>
                     <button id="btnLogout" class="btn btn-sm btn-outline-danger d-none" onclick="cerrarSesion()">
-                        <i class="fa-solid fa-right-from-bracket me-1"></i> Salir
+                        <i class="fa-solid fa-right-from-bracket me-1"></i> Salir al Portal
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary text-white" onclick="volverAlPortal()" title="Volver al Portal de Clientes y Acceso">
+                        <i class="fa-solid fa-house-chimney me-1"></i> Portal
                     </button>
                 </div>
 
@@ -412,6 +677,7 @@
         </div> <!-- /tab-content -->
 
     </div> <!-- /container-fluid -->
+    </div> <!-- /viewDashboardTaller -->
 
     <!-- ==========================================
          MODALES DE OPERACIÓN
