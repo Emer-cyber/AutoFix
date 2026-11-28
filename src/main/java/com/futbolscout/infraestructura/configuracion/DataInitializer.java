@@ -4,6 +4,7 @@ import com.futbolscout.dominio.modelo.*;
 import com.futbolscout.dominio.puerto.entrada.*;
 import com.futbolscout.dominio.puerto.salida.EquipoRepositoryPort;
 import com.futbolscout.dominio.puerto.salida.JugadorRepositoryPort;
+import com.futbolscout.dominio.puerto.salida.OrdenTrabajoRepositoryPort;
 import com.futbolscout.dominio.puerto.salida.UsuarioRepositoryPort;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
@@ -33,6 +34,7 @@ public class DataInitializer implements CommandLineRunner {
     private final MecanicoUseCase mecanicoUseCase;
     private final RepuestoUseCase repuestoUseCase;
     private final OrdenTrabajoUseCase ordenTrabajoUseCase;
+    private final OrdenTrabajoRepositoryPort ordenTrabajoRepository;
 
     public DataInitializer(UsuarioRepositoryPort usuarioRepository,
                            AutenticacionUseCase autenticacionUseCase,
@@ -44,7 +46,8 @@ public class DataInitializer implements CommandLineRunner {
                            VehiculoUseCase vehiculoUseCase,
                            MecanicoUseCase mecanicoUseCase,
                            RepuestoUseCase repuestoUseCase,
-                           OrdenTrabajoUseCase ordenTrabajoUseCase) {
+                           OrdenTrabajoUseCase ordenTrabajoUseCase,
+                           OrdenTrabajoRepositoryPort ordenTrabajoRepository) {
         this.usuarioRepository = usuarioRepository;
         this.autenticacionUseCase = autenticacionUseCase;
         this.equipoRepository = equipoRepository;
@@ -56,6 +59,7 @@ public class DataInitializer implements CommandLineRunner {
         this.mecanicoUseCase = mecanicoUseCase;
         this.repuestoUseCase = repuestoUseCase;
         this.ordenTrabajoUseCase = ordenTrabajoUseCase;
+        this.ordenTrabajoRepository = ordenTrabajoRepository;
     }
 
     @Override
@@ -190,16 +194,35 @@ public class DataInitializer implements CommandLineRunner {
                 "BAT-BOS-S5", "Batería Libre Mantenimiento S5 12V 70Ah", CategoriaRepuesto.ELECTRICO_ILUMINACION, "Bosch",
                 2, 3, new BigDecimal("420.00"), new BigDecimal("310.00"), "Baterías E-01"); // En bajo stock
 
-        // 5. Orden de Trabajo en proceso para demostración
+        // 5.1. Orden de Trabajo Histórica Concluida (Hoja de vida clínica previa para V7A-456)
+        OrdenTrabajo otHist = ordenTrabajoUseCase.abrirOrden(
+                hilux.getId(),
+                "Vibración severa en el pedal y chillido metálico al frenar a más de 60 km/h",
+                LocalDateTime.now().minusDays(27),
+                "Mantenimiento de frenos delanteros y rectificado de discos"
+        );
+        ordenTrabajoUseCase.asignarMecanico(otHist.getId(), mec1.getId(), "Desgaste crítico en pastillas y alabeo térmico en discos de freno delanteros.");
+        ordenTrabajoUseCase.agregarServicio(otHist.getId(), "Rectificado de discos de freno y purgado de líquido DOT4", new BigDecimal("110.00"));
+        ordenTrabajoUseCase.agregarRepuesto(otHist.getId(), rep3.getId(), 1); // Pastillas Brembo
+        ordenTrabajoUseCase.liquidarYFinalizar(otHist.getId(), "Discos de freno rectificados a tolerancia de fabricante, pastillas Brembo instaladas y circuito purgado con éxito.");
+        ordenTrabajoUseCase.entregarVehiculo(otHist.getId());
+
+        // Ajustar fechas pasadas exactas para que el cálculo de demora en el portal muestre 26 horas (1 día y 2 hrs)
+        OrdenTrabajo otHistCargada = ordenTrabajoUseCase.obtenerPorId(otHist.getId());
+        otHistCargada.setFechaIngreso(LocalDateTime.now().minusDays(28).minusHours(2));
+        otHistCargada.setFechaSalida(LocalDateTime.now().minusDays(27));
+        ordenTrabajoRepository.guardar(otHistCargada);
+
+        // 5.2. Orden de Trabajo Activa en Proceso para demostración
         OrdenTrabajo otDemo = ordenTrabajoUseCase.abrirOrden(
                 hilux.getId(),
-                "Mantenimiento preventivo 70,000 km, afinamiento electrónico y revisión de frenos",
+                "Mantenimiento preventivo 70,000 km, afinamiento electrónico y revisión general",
                 LocalDateTime.now().plusDays(1),
                 "Cliente solicita entrega antes de las 18:00 hrs"
         );
 
         // Asignar mecánico
-        ordenTrabajoUseCase.asignarMecanico(otDemo.getId(), mec1.getId(), "Se confirma necesidad de afinamiento, cambio de aceite y purgado de frenos.");
+        ordenTrabajoUseCase.asignarMecanico(otDemo.getId(), mec1.getId(), "Se confirma necesidad de afinamiento, cambio de aceite 5W-30 sintético y purgado.");
 
         // Agregar servicios de mano de obra
         ordenTrabajoUseCase.agregarServicio(otDemo.getId(), "Servicio de afinamiento y cambio de fluidos", new BigDecimal("120.00"));
@@ -209,8 +232,14 @@ public class DataInitializer implements CommandLineRunner {
         ordenTrabajoUseCase.agregarRepuesto(otDemo.getId(), rep1.getId(), 1);
         ordenTrabajoUseCase.agregarRepuesto(otDemo.getId(), rep2.getId(), 1);
 
+        // Ajustar fecha de ingreso a 5 horas atrás para ver el tiempo transcurrido en vivo
+        OrdenTrabajo otDemoCargada = ordenTrabajoUseCase.obtenerPorId(otDemo.getId());
+        otDemoCargada.setFechaIngreso(LocalDateTime.now().minusHours(5));
+        ordenTrabajoRepository.guardar(otDemoCargada);
+
         System.out.println(">>> [AutoFix Pro] Datos precargados exitosamente:");
         System.out.println(">>> - 3 Clientes, 3 Vehículos, 4 Mecánicos especializados, 5 Repuestos en catálogo.");
-        System.out.println(">>> - 1 Orden de Trabajo activa en taller (Código: " + otDemo.getCodigoOT() + ") con servicios y repuestos asignados.");
+        System.out.println(">>> - 1 Orden Histórica Entregada (Código: " + otHist.getCodigoOT() + ") con tiempo de demora de 26 hrs.");
+        System.out.println(">>> - 1 Orden Activa en Taller (Código: " + otDemo.getCodigoOT() + ") en estado EN_REPARACION.");
     }
 }

@@ -96,15 +96,27 @@ function togglePasswordVisibility() {
 function mostrarDashboardTaller() {
     const viewPortal = document.getElementById('viewPortalAcceso');
     const viewDashboard = document.getElementById('viewDashboardTaller');
+    const viewFicha = document.getElementById('viewConsultaCliente');
     if (viewPortal) viewPortal.classList.add('d-none');
+    if (viewFicha) viewFicha.classList.add('d-none');
     if (viewDashboard) viewDashboard.classList.remove('d-none');
 }
 
 function volverAlPortal() {
     const viewPortal = document.getElementById('viewPortalAcceso');
     const viewDashboard = document.getElementById('viewDashboardTaller');
+    const viewFicha = document.getElementById('viewConsultaCliente');
     if (viewPortal) viewPortal.classList.remove('d-none');
     if (viewDashboard) viewDashboard.classList.add('d-none');
+    if (viewFicha) viewFicha.classList.add('d-none');
+}
+
+function volverAlPortalDesdeFicha() {
+    const viewPortal = document.getElementById('viewPortalAcceso');
+    const viewFicha = document.getElementById('viewConsultaCliente');
+    if (viewFicha) viewFicha.classList.add('d-none');
+    if (viewPortal) viewPortal.classList.remove('d-none');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 async function ejecutarLoginPortal(event) {
@@ -196,6 +208,146 @@ function probarPlacaDemo(placa) {
     consultarSeguimientoCliente();
 }
 
+function calcularTiempoDemora(fechaIngreso, fechaSalida) {
+    if (!fechaIngreso) return 'No especificado';
+    try {
+        const inicio = new Date(fechaIngreso);
+        const fin = fechaSalida ? new Date(fechaSalida) : new Date();
+        const diffMs = Math.max(0, fin.getTime() - inicio.getTime());
+        const diffHoras = Math.floor(diffMs / (1000 * 60 * 60));
+        const diffDias = Math.floor(diffHoras / 24);
+        const horasRestantes = diffHoras % 24;
+
+        if (diffDias > 0) {
+            return horasRestantes > 0
+                ? `${diffDias} día${diffDias > 1 ? 's' : ''} y ${horasRestantes} hr${horasRestantes > 1 ? 's' : ''}`
+                : `${diffDias} día${diffDias > 1 ? 's' : ''}`;
+        }
+        if (diffHoras > 0) {
+            return `${diffHoras} hora${diffHoras > 1 ? 's' : ''}`;
+        }
+        const diffMinutos = Math.max(1, Math.floor(diffMs / (1000 * 60)));
+        return `${diffMinutos} minuto${diffMinutos > 1 ? 's' : ''}`;
+    } catch (e) {
+        return 'No disponible';
+    }
+}
+
+function formatearFechaLegible(fechaStr) {
+    if (!fechaStr) return '---';
+    try {
+        const d = new Date(fechaStr);
+        if (isNaN(d.getTime())) return fechaStr.replace('T', ' ').substring(0, 16);
+        const dia = String(d.getDate()).padStart(2, '0');
+        const mes = String(d.getMonth() + 1).padStart(2, '0');
+        const anio = d.getFullYear();
+        const hora = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${dia}/${mes}/${anio} ${hora}:${min}`;
+    } catch (e) {
+        return fechaStr.replace('T', ' ').substring(0, 16);
+    }
+}
+
+function generarResumenItemsHistorial(ot) {
+    let items = [];
+    if (ot.servicios && ot.servicios.length > 0) {
+        ot.servicios.forEach(s => {
+            items.push(`<li class="d-flex justify-content-between py-1 border-bottom">
+                <span><i class="fa-solid fa-wrench text-danger me-1"></i> ${s.descripcion}</span>
+                <strong class="text-primary">S/ ${(s.costo || 0).toFixed(2)}</strong>
+            </li>`);
+        });
+    }
+    if (ot.repuestosUsados && ot.repuestosUsados.length > 0) {
+        ot.repuestosUsados.forEach(r => {
+            items.push(`<li class="d-flex justify-content-between py-1 border-bottom">
+                <span><i class="fa-solid fa-gear text-secondary me-1"></i> ${r.cantidad}x ${r.nombreRepuesto}</span>
+                <strong class="text-success">S/ ${(r.subtotal || 0).toFixed(2)}</strong>
+            </li>`);
+        });
+    }
+    if (items.length === 0) {
+        return '<li class="text-muted fst-italic">Mantenimiento preventivo e inspección general</li>';
+    }
+    return items.join('');
+}
+
+function configurarStepperFichaCliente(estado) {
+    const s1 = document.getElementById('fichaStep1');
+    const s2 = document.getElementById('fichaStep2');
+    const s3 = document.getElementById('fichaStep3');
+    const s4 = document.getElementById('fichaStep4');
+    const s5 = document.getElementById('fichaStep5');
+    const trackFill = document.getElementById('fichaStepperTrackFill');
+    const badgeEstado = document.getElementById('fichaActivoBadgeEstado');
+
+    [s1, s2, s3, s4, s5].forEach(s => {
+        if (s) s.className = 'step-node';
+    });
+
+    switch (estado) {
+        case 'RECEPCION':
+            if (s1) s1.classList.add('active');
+            if (trackFill) trackFill.style.width = '10%';
+            if (badgeEstado) {
+                badgeEstado.textContent = 'RECEPCIÓN - 20%';
+                badgeEstado.className = 'badge bg-primary rounded-pill px-3 py-1 fw-bold text-uppercase';
+            }
+            break;
+        case 'DIAGNOSTICO':
+            if (s1) s1.classList.add('completed');
+            if (s2) s2.classList.add('active');
+            if (trackFill) trackFill.style.width = '35%';
+            if (badgeEstado) {
+                badgeEstado.textContent = 'DIAGNÓSTICO - 40%';
+                badgeEstado.className = 'badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold text-uppercase';
+            }
+            break;
+        case 'EN_REPARACION':
+            if (s1) s1.classList.add('completed');
+            if (s2) s2.classList.add('completed');
+            if (s3) s3.classList.add('active');
+            if (trackFill) trackFill.style.width = '60%';
+            if (badgeEstado) {
+                badgeEstado.textContent = 'EN REPARACIÓN - 65%';
+                badgeEstado.className = 'badge bg-danger rounded-pill px-3 py-1 fw-bold text-uppercase';
+            }
+            break;
+        case 'PRUEBA_RUTA':
+        case 'FINALIZADO':
+            if (s1) s1.classList.add('completed');
+            if (s2) s2.classList.add('completed');
+            if (s3) s3.classList.add('completed');
+            if (s4) s4.classList.add('active');
+            if (trackFill) trackFill.style.width = '85%';
+            if (badgeEstado) {
+                badgeEstado.textContent = 'CONTROL DE CALIDAD - 85%';
+                badgeEstado.className = 'badge bg-info text-dark rounded-pill px-3 py-1 fw-bold text-uppercase';
+            }
+            break;
+        case 'ENTREGADO':
+            if (s1) s1.classList.add('completed');
+            if (s2) s2.classList.add('completed');
+            if (s3) s3.classList.add('completed');
+            if (s4) s4.classList.add('completed');
+            if (s5) s5.classList.add('completed');
+            if (trackFill) trackFill.style.width = '100%';
+            if (badgeEstado) {
+                badgeEstado.textContent = 'LISTO Y ENTREGADO - 100%';
+                badgeEstado.className = 'badge bg-success rounded-pill px-3 py-1 fw-bold text-uppercase';
+            }
+            break;
+        default:
+            if (trackFill) trackFill.style.width = '10%';
+            if (badgeEstado) {
+                badgeEstado.textContent = (estado || 'EN EVALUACIÓN').replace('_', ' ');
+                badgeEstado.className = 'badge bg-secondary rounded-pill px-3 py-1 fw-bold text-uppercase';
+            }
+            break;
+    }
+}
+
 async function consultarSeguimientoCliente() {
     let placa = '';
     const inSerie = document.getElementById('inputPlacaSerie');
@@ -227,95 +379,178 @@ async function consultarSeguimientoCliente() {
 
         if (!resVeh.ok) {
             showToast(`No se encontró ningún vehículo con placa "${placa}" en nuestro taller`, 'warning');
-            const resBox = document.getElementById('portalResultadoCliente');
-            if (resBox) resBox.classList.add('d-none');
-            const card = document.getElementById('mainLoginCard');
-            if (card) card.classList.remove('expanded');
             return;
         }
 
         const vehiculo = await resVeh.json();
         const ots = resOTs.ok ? await resOTs.json() : [];
 
-        const resBox = document.getElementById('portalResultadoCliente');
-        if (resBox) resBox.classList.remove('d-none');
-        const card = document.getElementById('mainLoginCard');
-        if (card) card.classList.add('expanded');
+        // Transición fluida a la Vista Dedicada del Cliente (Opción B)
+        const viewPortal = document.getElementById('viewPortalAcceso');
+        const viewDashboard = document.getElementById('viewDashboardTaller');
+        const viewFicha = document.getElementById('viewConsultaCliente');
 
-        document.getElementById('clienteDetallePlaca').textContent = vehiculo.placa;
-        document.getElementById('clienteDetalleAuto').textContent = `${vehiculo.marca} ${vehiculo.modelo}`;
-        document.getElementById('clienteDetalleAnoColor').textContent = `${vehiculo.anio || '---'} / ${vehiculo.color || '---'}`;
-        document.getElementById('clienteDetalleKm').textContent = vehiculo.kilometraje ? `${vehiculo.kilometraje.toLocaleString()} km` : 'No registrado';
+        if (viewPortal) viewPortal.classList.add('d-none');
+        if (viewDashboard) viewDashboard.classList.add('d-none');
+        if (viewFicha) viewFicha.classList.remove('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
 
+        // 1. Rellenar Ficha Técnica del Vehículo
+        document.getElementById('fichaPlacaNum').textContent = vehiculo.placa;
+        document.getElementById('fichaVehiculoModelo').textContent = `${vehiculo.marca} ${vehiculo.modelo}`;
+        document.getElementById('fichaVehiculoTipo').textContent = (vehiculo.tipo || 'VEHÍCULO').toUpperCase();
+        document.getElementById('fichaVehiculoAnio').textContent = vehiculo.anio || '---';
+        document.getElementById('fichaVehiculoKm').textContent = vehiculo.kilometraje ? `${vehiculo.kilometraje.toLocaleString()} km` : 'No registrado';
+        document.getElementById('fichaVehiculoCombustible').textContent = vehiculo.combustible || 'Gasolina / Diesel';
+
+        // Propietario del Vehículo
         if (vehiculo.clienteId) {
             try {
                 const resCli = await fetch(`${API_BASE}/clientes/${vehiculo.clienteId}`);
                 if (resCli.ok) {
                     const cli = await resCli.json();
-                    document.getElementById('clienteDetallePropietario').textContent = `${cli.nombre} ${cli.apellido || ''}`.trim();
+                    document.getElementById('fichaVehiculoPropietario').textContent = `${cli.nombre} ${cli.apellido || ''}`.trim();
+                    document.getElementById('fichaVehiculoTelefono').textContent = cli.telefono || 'Sin teléfono';
                 } else {
-                    document.getElementById('clienteDetallePropietario').textContent = 'Cliente registrado';
+                    document.getElementById('fichaVehiculoPropietario').textContent = 'Cliente registrado';
+                    document.getElementById('fichaVehiculoTelefono').textContent = '---';
                 }
             } catch (e) {
-                document.getElementById('clienteDetallePropietario').textContent = 'Cliente registrado';
+                document.getElementById('fichaVehiculoPropietario').textContent = 'Cliente registrado';
+                document.getElementById('fichaVehiculoTelefono').textContent = '---';
             }
         }
 
-        if (!ots || ots.length === 0) {
-            configurarStepperSegunEstado('SIN_ORDEN');
-            document.getElementById('clienteEstadoTexto').textContent = 'VEHÍCULO SIN ÓRDENES ACTIVAS';
-            document.getElementById('clienteBadgePorcentaje').textContent = '0%';
-            document.getElementById('clienteDetalleCodigoOT').textContent = '---';
-            document.getElementById('clienteDetalleFecha').textContent = '---';
-            document.getElementById('clienteDetalleTecnico').textContent = 'No asignado';
-            document.getElementById('clienteDetalleMotivo').textContent = 'Sin intervenciones registradas';
-            document.getElementById('clienteDetalleDiagnostico').textContent = 'El vehículo no tiene una orden de trabajo en curso en este momento.';
-            document.getElementById('clienteListaServicios').innerHTML = '<li class="text-muted">Ninguno registrado</li>';
-            document.getElementById('clienteListaRepuestos').innerHTML = '<li class="text-muted">Ninguno registrado</li>';
-            document.getElementById('clienteTotalPagar').textContent = 'S/ 0.00';
-            showToast(`Vehículo registrado pero sin órdenes de trabajo en curso`, 'info');
-            return;
-        }
+        // 2. Separar Orden Activa (en curso) de Reparaciones Históricas (entregadas)
+        const otActiva = ots.find(o => o.estado !== 'ENTREGADO' && o.estado !== 'CANCELADO');
+        const otsHistorial = ots.filter(o => o.estado === 'ENTREGADO').sort((a, b) => new Date(b.fechaIngreso) - new Date(a.fechaIngreso));
 
-        let otActiva = ots.find(o => o.estado !== 'ENTREGADO' && o.estado !== 'CANCELADO');
-        if (!otActiva) {
-            otActiva = ots[ots.length - 1];
-        }
+        // Rellenar BLOQUE 1: Mantenimiento Activo
+        const bloqueActivo = document.getElementById('fichaBloqueActivo');
+        if (otActiva) {
+            bloqueActivo.classList.remove('d-none');
+            document.getElementById('fichaActivoCodigoOT').textContent = otActiva.codigoOT;
+            document.getElementById('fichaActivoTiempoTranscurrido').innerHTML = `
+                <i class="fa-solid fa-stopwatch me-1"></i> ${calcularTiempoDemora(otActiva.fechaIngreso, null)} transcurridas
+            `;
+            document.getElementById('fichaActivoDiagnostico').textContent = otActiva.diagnosticoTecnico || otActiva.fallaReportada || 'Evaluación técnica inicial en proceso.';
+            document.getElementById('fichaActivoTecnico').textContent = otActiva.nombreMecanico || 'Pendiente de asignación técnica';
 
-        document.getElementById('clienteDetalleCodigoOT').textContent = otActiva.codigoOT;
-        document.getElementById('clienteDetalleFecha').textContent = otActiva.fechaIngreso ? otActiva.fechaIngreso.replace('T', ' ').substring(0, 16) : '---';
-        document.getElementById('clienteDetalleTecnico').textContent = otActiva.nombreMecanico || 'Pendiente de asignación';
-        document.getElementById('clienteDetalleMotivo').textContent = otActiva.fallaReportada || 'Mantenimiento';
-        document.getElementById('clienteDetalleDiagnostico').textContent = otActiva.diagnosticoTecnico || 'Evaluación técnica preliminar en proceso.';
+            let itemsHtml = '';
+            let conteoItems = 0;
+            if (otActiva.servicios && otActiva.servicios.length > 0) {
+                otActiva.servicios.forEach(s => {
+                    conteoItems++;
+                    itemsHtml += `
+                        <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                            <span><i class="fa-solid fa-wrench text-danger me-1"></i> ${s.descripcion}</span>
+                            <strong class="text-primary">S/ ${(s.costo || 0).toFixed(2)}</strong>
+                        </li>
+                    `;
+                });
+            }
+            if (otActiva.repuestosUsados && otActiva.repuestosUsados.length > 0) {
+                otActiva.repuestosUsados.forEach(r => {
+                    conteoItems++;
+                    itemsHtml += `
+                        <li class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                            <span><i class="fa-solid fa-gear text-secondary me-1"></i> ${r.cantidad}x ${r.nombreRepuesto}</span>
+                            <strong class="text-success">S/ ${(r.subtotal || 0).toFixed(2)}</strong>
+                        </li>
+                    `;
+                });
+            }
+            if (!itemsHtml) {
+                itemsHtml = '<li class="text-muted fst-italic">El técnico aún está cargando los repuestos y mano de obra requeridos.</li>';
+            }
 
-        const ulServicios = document.getElementById('clienteListaServicios');
-        if (otActiva.servicios && otActiva.servicios.length > 0) {
-            ulServicios.innerHTML = otActiva.servicios.map(s => `
-                <li class="d-flex justify-content-between border-bottom py-1">
-                    <span>${s.descripcion}</span>
-                    <strong class="text-primary">S/ ${(s.costo || 0).toFixed(2)}</strong>
-                </li>
-            `).join('');
+            document.getElementById('fichaActivoListaItems').innerHTML = itemsHtml;
+            document.getElementById('fichaActivoItemsConteo').textContent = `${conteoItems} ítem${conteoItems === 1 ? '' : 's'}`;
+            document.getElementById('fichaActivoTotal').textContent = `S/ ${(otActiva.costoTotal || 0).toFixed(2)}`;
+
+            configurarStepperFichaCliente(otActiva.estado);
         } else {
-            ulServicios.innerHTML = '<li class="text-muted">Diagnóstico / Servicios en definición</li>';
+            // Si no hay orden activa, ocultar bloque activo o mostrar banner
+            bloqueActivo.classList.add('d-none');
         }
 
-        const ulRepuestos = document.getElementById('clienteListaRepuestos');
-        if (otActiva.repuestosUsados && otActiva.repuestosUsados.length > 0) {
-            ulRepuestos.innerHTML = otActiva.repuestosUsados.map(r => `
-                <li class="d-flex justify-content-between border-bottom py-1">
-                    <span>${r.cantidad}x ${r.nombreRepuesto}</span>
-                    <strong class="text-success">S/ ${(r.subtotal || 0).toFixed(2)}</strong>
-                </li>
-            `).join('');
+        // Rellenar BLOQUE 2: Historial Clínico de Reparaciones Pasadas
+        const contenedorHistorial = document.getElementById('fichaContenedorHistorial');
+        const badgeConteo = document.getElementById('fichaHistorialBadgeConteo');
+
+        badgeConteo.textContent = `${otsHistorial.length} reparación${otsHistorial.length === 1 ? '' : 'es'} histórica${otsHistorial.length === 1 ? '' : 's'}`;
+
+        if (otsHistorial.length > 0) {
+            contenedorHistorial.innerHTML = otsHistorial.map(ot => {
+                const demoraTexto = calcularTiempoDemora(ot.fechaIngreso, ot.fechaSalida);
+                const fechaIngresoTxt = formatearFechaLegible(ot.fechaIngreso);
+                const fechaSalidaTxt = formatearFechaLegible(ot.fechaSalida);
+                const totalItems = (ot.servicios?.length || 0) + (ot.repuestosUsados?.length || 0);
+
+                return `
+                    <div class="timeline-history-item">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2 pb-2 border-bottom">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="badge bg-success text-white px-2 py-1 small fw-bold">
+                                    <i class="fa-solid fa-circle-check me-1"></i> CONCLUIDO Y ENTREGADO
+                                </span>
+                                <strong class="text-dark fs-6">${ot.codigoOT}</strong>
+                                <span class="text-muted small">&bull; Ingreso: ${fechaIngresoTxt} | Salida: ${fechaSalidaTxt}</span>
+                            </div>
+                            <div class="badge-demora-tiempo">
+                                <i class="fa-solid fa-stopwatch"></i> Demora: ${demoraTexto}
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-lg-7">
+                                <div class="mb-2">
+                                    <span class="text-muted small d-block fw-bold">
+                                        <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Fallo / Síntoma Reportado:
+                                    </span>
+                                    <span class="text-dark fw-semibold small">${ot.fallaReportada || 'Mantenimiento preventivo'}</span>
+                                </div>
+                                <div class="mb-2">
+                                    <span class="text-muted small d-block fw-bold">
+                                        <i class="fa-solid fa-circle-check text-success me-1"></i> Diagnóstico &amp; Solución Técnica Aplicada:
+                                    </span>
+                                    <span class="text-secondary small">${ot.diagnosticoTecnico || 'Inspección, reemplazo de partes y prueba de operatividad completada con éxito.'}</span>
+                                </div>
+                                <div class="small text-muted mt-2">
+                                    <strong>Mecánico Certificado:</strong> <span class="text-primary fw-semibold">${ot.nombreMecanico || 'Técnico Especialista'}</span>
+                                    ${ot.kilometraje ? ` &bull; <strong>Kilometraje:</strong> ${ot.kilometraje.toLocaleString()} km` : ''}
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="p-2 bg-white rounded-3 border">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <span class="fw-bold small text-dark">Repuestos &amp; Servicios:</span>
+                                        <span class="badge bg-light text-secondary border small">${totalItems} ítems</span>
+                                    </div>
+                                    <ul class="list-unstyled mb-2 small text-secondary" style="font-size: 0.8rem;">
+                                        ${generarResumenItemsHistorial(ot)}
+                                    </ul>
+                                    <div class="d-flex justify-content-between align-items-center pt-1 border-top">
+                                        <span class="small fw-bold text-dark">Total Liquidado:</span>
+                                        <strong class="text-success fs-6">S/ ${(ot.costoTotal || 0).toFixed(2)}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         } else {
-            ulRepuestos.innerHTML = '<li class="text-muted">Ningún repuesto cargado</li>';
+            contenedorHistorial.innerHTML = `
+                <div class="p-4 text-center text-muted bg-light rounded-4 border">
+                    <i class="fa-solid fa-clipboard-list fs-2 text-secondary mb-2 d-block"></i>
+                    <h6 class="fw-bold text-dark mb-1">Sin reparaciones históricas anteriores</h6>
+                    <p class="small mb-0">Este vehículo no registra mantenimientos concluidos anteriormente en AutoFix Pro. Sus futuros servicios finalizados aparecerán cronológicamente en esta hoja de vida.</p>
+                </div>
+            `;
         }
 
-        document.getElementById('clienteTotalPagar').textContent = `S/ ${(otActiva.costoTotal || 0).toFixed(2)}`;
-
-        configurarStepperSegunEstado(otActiva.estado);
-        showToast(`Vehículo ${placa}: Información de mantenimiento cargada`, 'success');
+        showToast(`Vehículo ${placa}: Ficha de seguimiento e historial cargados`, 'success');
 
     } catch (err) {
         showToast(err.message, 'danger');
@@ -323,98 +558,7 @@ async function consultarSeguimientoCliente() {
 }
 
 function configurarStepperSegunEstado(estado) {
-    const step1 = document.getElementById('step1');
-    const step2 = document.getElementById('step2');
-    const step3 = document.getElementById('step3');
-    const step4 = document.getElementById('step4');
-    const step5 = document.getElementById('step5');
-    const trackFill = document.getElementById('stepperTrackFill');
-    const estadoTexto = document.getElementById('clienteEstadoTexto');
-    const badgePorcentaje = document.getElementById('clienteBadgePorcentaje');
-    const banner = document.getElementById('bannerEstadoCliente');
-
-    [step1, step2, step3, step4, step5].forEach(s => {
-        if (s) s.className = 'step-node';
-    });
-
-    switch (estado) {
-        case 'RECEPCION':
-            if (step1) step1.classList.add('active');
-            if (trackFill) trackFill.style.width = '10%';
-            if (estadoTexto) estadoTexto.textContent = 'RECEPCIÓN - VEHÍCULO INGRESADO';
-            if (badgePorcentaje) badgePorcentaje.textContent = '20% Avance';
-            if (banner) {
-                banner.style.backgroundColor = '#eff6ff';
-                banner.style.borderColor = '#bfdbfe';
-            }
-            if (estadoTexto) estadoTexto.className = 'fw-bold mb-0 text-primary';
-            if (badgePorcentaje) badgePorcentaje.className = 'badge bg-primary fs-6 px-3 py-2';
-            break;
-        case 'DIAGNOSTICO':
-            if (step1) step1.classList.add('completed');
-            if (step2) step2.classList.add('active');
-            if (trackFill) trackFill.style.width = '35%';
-            if (estadoTexto) estadoTexto.textContent = 'DIAGNÓSTICO - EVALUACIÓN TÉCNICA';
-            if (badgePorcentaje) badgePorcentaje.textContent = '40% Avance';
-            if (banner) {
-                banner.style.backgroundColor = '#fffbeb';
-                banner.style.borderColor = '#fde68a';
-            }
-            if (estadoTexto) estadoTexto.className = 'fw-bold mb-0 text-warning text-dark';
-            if (badgePorcentaje) badgePorcentaje.className = 'badge bg-warning text-dark fs-6 px-3 py-2';
-            break;
-        case 'EN_REPARACION':
-            if (step1) step1.classList.add('completed');
-            if (step2) step2.classList.add('completed');
-            if (step3) step3.classList.add('active');
-            if (trackFill) trackFill.style.width = '60%';
-            if (estadoTexto) estadoTexto.textContent = 'EN REPARACIÓN - INTERVENCIÓN ACTIVA';
-            if (badgePorcentaje) badgePorcentaje.textContent = '65% Avance';
-            if (banner) {
-                banner.style.backgroundColor = '#f0fdf4';
-                banner.style.borderColor = '#bbf7d0';
-            }
-            if (estadoTexto) estadoTexto.className = 'fw-bold mb-0 text-success';
-            if (badgePorcentaje) badgePorcentaje.className = 'badge bg-success fs-6 px-3 py-2';
-            break;
-        case 'PRUEBA_RUTA':
-        case 'FINALIZADO':
-            if (step1) step1.classList.add('completed');
-            if (step2) step2.classList.add('completed');
-            if (step3) step3.classList.add('completed');
-            if (step4) step4.classList.add('active');
-            if (trackFill) trackFill.style.width = '85%';
-            if (estadoTexto) estadoTexto.textContent = 'CONTROL DE CALIDAD & FACTURACIÓN';
-            if (badgePorcentaje) badgePorcentaje.textContent = '85% Avance';
-            if (banner) {
-                banner.style.backgroundColor = '#faf5ff';
-                banner.style.borderColor = '#e9d5ff';
-            }
-            if (estadoTexto) estadoTexto.className = 'fw-bold mb-0 text-purple';
-            if (badgePorcentaje) badgePorcentaje.className = 'badge bg-info text-dark fs-6 px-3 py-2';
-            break;
-        case 'ENTREGADO':
-            if (step1) step1.classList.add('completed');
-            if (step2) step2.classList.add('completed');
-            if (step3) step3.classList.add('completed');
-            if (step4) step4.classList.add('completed');
-            if (step5) step5.classList.add('completed');
-            if (trackFill) trackFill.style.width = '100%';
-            if (estadoTexto) estadoTexto.textContent = 'SERVICIO COMPLETADO & ENTREGADO';
-            if (badgePorcentaje) badgePorcentaje.textContent = '100% Finalizado';
-            if (banner) {
-                banner.style.backgroundColor = '#f8fafc';
-                banner.style.borderColor = '#cbd5e1';
-            }
-            if (estadoTexto) estadoTexto.className = 'fw-bold mb-0 text-slate-700';
-            if (badgePorcentaje) badgePorcentaje.className = 'badge bg-secondary fs-6 px-3 py-2';
-            break;
-        default:
-            if (trackFill) trackFill.style.width = '0%';
-            if (estadoTexto) estadoTexto.textContent = estado || 'EN CONSULTA';
-            if (badgePorcentaje) badgePorcentaje.textContent = '0%';
-            break;
-    }
+    configurarStepperFichaCliente(estado);
 }
 
 function actualizarNavbarAuth() {
