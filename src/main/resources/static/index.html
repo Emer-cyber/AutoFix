@@ -65,8 +65,12 @@
                             </button>
                         </div>
 
-                        <button type="submit" class="btn-cleanride-red">
+                        <button type="submit" class="btn-cleanride-red mb-2">
                             Consultar Estado <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+
+                        <button type="button" class="btn btn-outline-danger w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center shadow-sm" onclick="abrirModalAgendarCitaDesdePortal()" style="border-width: 2px;">
+                            <i class="fa-regular fa-calendar-check me-2 fs-6"></i> Agendar Cita
                         </button>
                     </form>
                 </div>
@@ -159,8 +163,26 @@
                     </div>
                 </div>
 
-                <!-- Matrícula Peruana Destacada -->
+                <!-- Matrícula Peruana Destacada y Campanita de Notificaciones -->
                 <div class="d-flex align-items-center gap-3">
+                    <!-- Campanita de Notificaciones del Cliente -->
+                    <div class="position-relative">
+                        <button type="button" class="btn btn-outline-light btn-sm rounded-circle p-2 position-relative" id="btnCampanaCliente" onclick="toggleCampanaCliente(event)" title="Notificaciones de Citas">
+                            <i class="fa-solid fa-bell fs-6"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle d-none" id="badgeCampanaCliente"></span>
+                        </button>
+                        <!-- Menú Flotante de Citas Cliente -->
+                        <div class="notif-dropdown-menu d-none" id="menuNotifCliente">
+                            <div class="p-3 border-bottom d-flex align-items-center justify-content-between bg-light">
+                                <span class="fw-bold text-dark small"><i class="fa-solid fa-bell text-danger me-1"></i> Notificaciones de Cita</span>
+                                <span class="badge bg-secondary rounded-pill" id="conteoNotifCliente">0</span>
+                            </div>
+                            <div class="p-2" id="listaNotifCliente" style="max-height: 320px; overflow-y: auto;">
+                                <!-- Se inyectan notificaciones dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="text-end d-none d-md-block">
                         <span class="text-light small d-block">Hoja de Vida Vehicular</span>
                         <span class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>Conexión Segura</span>
@@ -227,6 +249,10 @@
                     </button>
                     <button type="button" class="btn-tab-cliente" id="tabClienteBtnHistorial" onclick="cambiarSubTabCliente('historial')">
                         <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial Clínico Vehicular
+                    </button>
+                    <!-- Botón Agendar Cita: Se muestra SOLO si el vehículo NO tiene reparación activa en curso -->
+                    <button type="button" class="btn btn-outline-danger rounded-pill px-3 fw-bold d-none align-items-center shadow-sm" id="btnAgendarCitaFicha" onclick="abrirModalAgendarCitaDesdeFicha()" style="height: 44px; box-sizing: border-box; border-width: 2px;">
+                        <i class="fa-regular fa-calendar-check me-2"></i> Agendar Cita
                     </button>
                 </div>
 
@@ -325,6 +351,18 @@
                 </div>
             </div>
 
+            <!-- BLOQUE 1-VACÍO: SIN MANTENIMIENTO ACTIVO -->
+            <div id="fichaBloqueActivoVacio" class="ficha-white-card text-center py-5 d-none">
+                <div class="p-3 bg-light rounded-circle d-inline-block text-secondary mb-3 shadow-sm">
+                    <i class="fa-solid fa-car fs-1 text-muted"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-1">No hay órdenes de trabajo activas en este momento</h5>
+                <p class="text-secondary small mb-3">Tu vehículo no se encuentra actualmente en proceso de reparación en el taller.</p>
+                <button type="button" class="btn btn-danger rounded-pill px-4 py-2 fw-bold shadow-sm" onclick="abrirModalAgendarCitaDesdeFicha()">
+                    <i class="fa-regular fa-calendar-check me-2"></i> Agendar Cita
+                </button>
+            </div>
+
             <!-- BLOQUE 2: HISTORIAL CLÍNICO DE REPARACIONES (HOJA DE VIDA) -->
             <div id="fichaBloqueHistorial" class="ficha-white-card d-none">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-bottom">
@@ -386,6 +424,26 @@
                     <button class="btn btn-sm btn-outline-secondary text-white" onclick="volverAlPortal()" title="Volver al Portal de Clientes y Acceso">
                         <i class="fa-solid fa-house-chimney me-1"></i> Portal
                     </button>
+                </div>
+
+                <!-- Campanita de Solicitudes de Citas para Trabajadores -->
+                <div class="position-relative ms-1">
+                    <button type="button" class="btn btn-sm btn-outline-light rounded-circle p-2 position-relative" id="btnCampanaTrabajador" onclick="toggleCampanaTrabajador(event)" title="Solicitudes de citas de clientes">
+                        <i class="fa-solid fa-bell fs-6"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="badgeCampanaTrabajador" style="font-size: 0.65rem;">
+                            0
+                        </span>
+                    </button>
+                    <!-- Ventana Flotante Desplegable de Citas Trabajador -->
+                    <div class="notif-dropdown-menu d-none" id="menuNotifTrabajador">
+                        <div class="p-3 border-bottom d-flex align-items-center justify-content-between bg-light">
+                            <span class="fw-bold text-dark small"><i class="fa-solid fa-calendar-check text-primary me-1"></i> Solicitudes de Citas</span>
+                            <span class="badge bg-danger rounded-pill px-2" id="conteoNotifTrabajador">0 pendientes</span>
+                        </div>
+                        <div class="p-2" id="listaNotifTrabajador" style="max-height: 380px; overflow-y: auto;">
+                            <!-- Se inyectan solicitudes dinámicamente con [Aceptar] y [Rechazar] -->
+                        </div>
+                    </div>
                 </div>
 
                 <button class="btn btn-sm btn-primary fw-semibold d-flex align-items-center gap-1 shadow-sm ms-2" onclick="abrirModalNuevaOT()">
@@ -758,6 +816,124 @@
     <!-- ==========================================
          MODALES DE OPERACIÓN
          ========================================== -->
+
+    <!-- Modal: Agendar Cita de Atención -->
+    <div class="modal fade" id="modalAgendarCita" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header bg-danger text-white rounded-top-4 px-4 py-3">
+                    <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
+                        <i class="fa-regular fa-calendar-check"></i> Agendar Cita en AutoFix Pro
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formAgendarCita" onsubmit="enviarSolicitudCita(event)">
+                        
+                        <!-- Mensaje de Alerta Informativo -->
+                        <div class="alert alert-danger-subtle border-danger-subtle d-flex align-items-center gap-2 py-2 mb-3 small" id="alertaPlacaCitaEstado">
+                            <i class="fa-solid fa-circle-info text-danger fs-5"></i>
+                            <div id="alertaPlacaCitaTexto">
+                                Reserva tu cupo con anticipación y evita esperas en taller. Nuestro equipo técnico evaluará tu solicitud y confirmará la hora exacta.
+                            </div>
+                        </div>
+
+                        <!-- Fila 1: Placa del Vehículo -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">Placa del Vehículo <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fa-solid fa-car-side text-danger"></i></span>
+                                    <input type="text" class="form-control fw-bold font-monospace text-uppercase" id="citaInputPlaca" placeholder="V7A-456" maxlength="8" oninput="onCitaPlacaInput(this.value)" onblur="verificarPlacaParaCita(this.value)" required>
+                                </div>
+                                <div class="form-text small" id="citaPlacaFeedback">Ingresa la placa para verificar si ya está registrada.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">Vehículo Detectado</label>
+                                <input type="text" class="form-control bg-light" id="citaVehiculoInfo" readonly placeholder="Buscando en el sistema...">
+                            </div>
+                        </div>
+
+                        <!-- Sección de Datos para Vehículo Nuevo (Se muestra si la placa no existe) -->
+                        <div id="seccionCitaVehiculoNuevo" class="p-3 bg-light rounded-3 border mb-3 d-none">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="fw-bold text-danger small"><i class="fa-solid fa-sparkles me-1"></i> Vehículo no registrado: Ingrese los datos iniciales</span>
+                                <span class="badge bg-warning text-dark small">Registro Rápido</span>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-secondary">Nombre y Apellido del Propietario <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="citaNuevoClienteNombre" placeholder="Ej: Juan Perez">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-secondary">Teléfono de Contacto / WhatsApp <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control form-control-sm" id="citaNuevoClienteTelefono" placeholder="Ej: 987654321">
+                                </div>
+                            </div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-secondary">Marca del Vehículo <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="citaNuevoVehiculoMarca" placeholder="Ej: Toyota, Nissan, Hyundai">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-secondary">Modelo del Vehículo <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control-sm" id="citaNuevoVehiculoModelo" placeholder="Ej: Hilux, Frontier, Accent">
+                                </div>
+                            </div>
+                            <!-- Datos opcionales -->
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">Año (Opcional)</label>
+                                    <input type="number" class="form-control form-control-sm" id="citaNuevoVehiculoAnio" placeholder="Ej: 2021" min="1990" max="2027">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">Kilometraje (Opcional)</label>
+                                    <input type="number" class="form-control form-control-sm" id="citaNuevoVehiculoKm" placeholder="Ej: 50000" min="0">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small text-muted">Combustible (Opcional)</label>
+                                    <select class="form-select form-select-sm" id="citaNuevoVehiculoCombustible">
+                                        <option value="Gasolina">Gasolina</option>
+                                        <option value="Diesel">Diésel</option>
+                                        <option value="GLP / GNV">GLP / GNV</option>
+                                        <option value="Hibrido">Híbrido / Eléctrico</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fila 2: Fecha deseada y Turno -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">Fecha Deseada <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="citaInputFecha" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-secondary">Turno Preferido <span class="text-danger">*</span></label>
+                                <select class="form-select" id="citaInputTurno" required>
+                                    <option value="MAÑANA" selected>Mañana (08:00 AM - 01:00 PM)</option>
+                                    <option value="TARDE">Tarde (02:00 PM - 06:00 PM)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Fila 3: Motivo de la Visita o Síntoma -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-secondary">Motivo de la Visita o Fallo Reportado <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="citaInputMotivo" rows="3" placeholder="Describe brevemente qué necesita tu vehículo (ej: Mantenimiento preventivo, cambio de pastillas de freno, revisión por viaje, ruido al encender en frío...)" required></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm" id="btnEnviarCita">
+                                <i class="fa-regular fa-paper-plane me-1"></i> Enviar Solicitud de Cita
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal 1: Nueva Orden de Trabajo -->
     <div class="modal fade" id="modalNuevaOT" tabindex="-1">

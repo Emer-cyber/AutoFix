@@ -58,6 +58,7 @@ public class SecurityConfig {
                                 "/api/v1/mecanicos/**",
                                 "/api/v1/repuestos/**",
                                 "/api/v1/ordenes-trabajo/**",
+                                "/api/v1/citas/**",
                                 "/h2-console/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
