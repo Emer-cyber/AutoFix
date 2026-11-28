@@ -906,18 +906,20 @@ body {
 }
 
 .btn-tab-cliente {
+    height: 44px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.18);
     color: #cbd5e1;
     font-weight: 700;
     font-size: 0.95rem;
-    padding: 0.65rem 1.4rem;
+    padding: 0 1.4rem;
     border-radius: 9999px;
     transition: all 0.25s ease;
     display: inline-flex;
     align-items: center;
     cursor: pointer;
     text-decoration: none;
+    box-sizing: border-box;
 }
 
 .btn-tab-cliente:hover {
@@ -933,15 +935,76 @@ body {
     box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
 }
 
+.toolbar-filtros-cliente {
+    height: 44px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 9999px;
+    padding: 0 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(8px);
+    box-sizing: border-box;
+}
+
 .compact-date-input {
-    width: 125px !important;
-    max-width: 125px !important;
-    font-size: 0.75rem !important;
-    padding: 0.2rem 0.4rem !important;
-    height: 28px !important;
-    border-radius: 6px !important;
-    background-color: #ffffff !important;
-    border: 1px solid #94a3b8 !important;
-    color: #0f172a !important;
+    width: 130px !important;
+    max-width: 130px !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    padding: 0.2rem 0.5rem !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+    color-scheme: dark !important;
     line-height: 1 !important;
+    transition: all 0.2s ease;
+}
+
+.compact-date-input:focus {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.3) !important;
+    outline: none !important;
+}
+
+.btn-filtro-accion {
+    height: 32px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0 0.85rem;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+}
+
+.btn-filtro-filtrar {
+    background: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+}
+
+.btn-filtro-filtrar:hover {
+    background: #b91c1c;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.45);
+}
+
+.btn-filtro-todos {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #e2e8f0;
+}
+
+.btn-filtro-todos:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.4);
 }

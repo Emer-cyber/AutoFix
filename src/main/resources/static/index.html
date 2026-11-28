@@ -230,21 +230,21 @@
                     </button>
                 </div>
 
-                <!-- Filtros de fecha compactos acomodados a la derecha -->
-                <div id="toolbarFiltrosFechas" class="d-none d-flex align-items-center gap-2 flex-wrap bg-dark bg-opacity-75 py-1 px-3 rounded-pill border border-secondary border-opacity-50">
+                <!-- Filtros de fecha compactos acomodados a la derecha con altura y estilo idénticos a las pestañas -->
+                <div id="toolbarFiltrosFechas" class="toolbar-filtros-cliente d-none">
                     <div class="d-flex align-items-center gap-1">
-                        <span class="text-light fw-bold" style="font-size: 0.75rem;">Desde:</span>
-                        <input type="date" id="filtroHistorialDesde" class="form-control form-control-sm compact-date-input" onchange="filtrarHistorialCliente()">
+                        <span class="text-secondary fw-bold" style="font-size: 0.78rem;">Desde:</span>
+                        <input type="date" id="filtroHistorialDesde" class="compact-date-input" onchange="filtrarHistorialCliente()">
                     </div>
                     <div class="d-flex align-items-center gap-1">
-                        <span class="text-light fw-bold" style="font-size: 0.75rem;">Hasta:</span>
-                        <input type="date" id="filtroHistorialHasta" class="form-control form-control-sm compact-date-input" onchange="filtrarHistorialCliente()">
+                        <span class="text-secondary fw-bold" style="font-size: 0.78rem;">Hasta:</span>
+                        <input type="date" id="filtroHistorialHasta" class="compact-date-input" onchange="filtrarHistorialCliente()">
                     </div>
-                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-2 py-0 fw-semibold" style="font-size: 0.78rem; height: 28px;" onclick="filtrarHistorialCliente()" title="Filtrar por fechas">
-                        <i class="fa-solid fa-filter me-1"></i> Filtrar
+                    <button type="button" class="btn-filtro-accion btn-filtro-filtrar" onclick="filtrarHistorialCliente()" title="Filtrar reparaciones por fechas">
+                        <i class="fa-solid fa-filter"></i> Filtrar
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2 py-0" style="font-size: 0.78rem; height: 28px;" onclick="limpiarFiltroHistorialCliente()" title="Ver todas las fechas">
-                        <i class="fa-solid fa-rotate-left me-1"></i> Todos
+                    <button type="button" class="btn-filtro-accion btn-filtro-todos" onclick="limpiarFiltroHistorialCliente()" title="Ver todas las fechas">
+                        <i class="fa-solid fa-rotate-left"></i> Todos
                     </button>
                 </div>
             </div>
