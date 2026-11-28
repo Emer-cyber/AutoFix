@@ -219,6 +219,17 @@
                 </div>
             </div>
 
+            <!-- PESTAÑAS DUALES DE CLIENTE: MANTENIMIENTO ACTIVO VS HISTORIAL CLÍNICO -->
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <button type="button" class="btn-tab-cliente active" id="tabClienteBtnActivo" onclick="cambiarSubTabCliente('activo')">
+                    <i class="fa-solid fa-wrench me-2"></i> Estado de la Reparación
+                </button>
+                <button type="button" class="btn-tab-cliente" id="tabClienteBtnHistorial" onclick="cambiarSubTabCliente('historial')">
+                    <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial Clínico Vehicular
+                    <span class="badge bg-danger rounded-pill ms-2" id="badgeContadorHistorialTab">1</span>
+                </button>
+            </div>
+
             <!-- BLOQUE 1: MANTENIMIENTO ACTIVO EN TALLER -->
             <div id="fichaBloqueActivo" class="ficha-white-card border-top border-4 border-danger">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-bottom">
@@ -296,7 +307,7 @@
             </div>
 
             <!-- BLOQUE 2: HISTORIAL CLÍNICO DE REPARACIONES (HOJA DE VIDA) -->
-            <div class="ficha-white-card">
+            <div id="fichaBloqueHistorial" class="ficha-white-card d-none">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-bottom">
                     <div>
                         <div class="d-flex align-items-center gap-2">
@@ -351,7 +362,7 @@
                         <i class="fa-solid fa-right-to-bracket me-1"></i> Iniciar Sesión
                     </button>
                     <button id="btnLogout" class="btn btn-sm btn-outline-danger d-none" onclick="cerrarSesion()">
-                        <i class="fa-solid fa-right-from-bracket me-1"></i> Salir al Portal
+                        <i class="fa-solid fa-right-from-bracket me-1"></i> Cerrar Sesión
                     </button>
                     <button class="btn btn-sm btn-outline-secondary text-white" onclick="volverAlPortal()" title="Volver al Portal de Clientes y Acceso">
                         <i class="fa-solid fa-house-chimney me-1"></i> Portal
@@ -1012,6 +1023,65 @@
                         <div class="text-end mt-4">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                             <button type="submit" class="btn btn-primary fw-bold">Guardar Vehículo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Ficha del Vehículo (Exclusivo Administrador / Jefe de Taller) -->
+    <div class="modal fade" id="modalEditarVehiculo" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content border-warning">
+                <div class="modal-header bg-warning text-dark py-3">
+                    <h5 class="modal-title fw-bold mb-0">
+                        <i class="fa-solid fa-pen-to-square me-2"></i>Editar Ficha del Vehículo 
+                        <span class="badge bg-dark text-white ms-2 font-monospace" style="font-size: 0.75rem;">Solo Admin</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-warning py-2 px-3 small mb-3 border-warning-subtle">
+                        <i class="fa-solid fa-shield-halved me-1"></i> <strong>Control de Acceso (RBAC):</strong> Solo el personal con rol <strong>Administrador</strong> está facultado para modificar la ficha técnica vehicular.
+                    </div>
+                    <form id="formEditarVehiculo" onsubmit="guardarEdicionVehiculo(event)">
+                        <input type="hidden" id="editVehId">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold small text-muted">Matrícula (Placa)</label>
+                                <input type="text" id="editVehPlaca" class="form-control text-uppercase font-monospace fw-bold bg-light" readonly disabled>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">Año de Fabricación *</label>
+                                <input type="number" id="editVehAnio" class="form-control" min="1980" max="2030" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">Marca *</label>
+                                <input type="text" id="editVehMarca" class="form-control" placeholder="Ej: Toyota" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">Modelo *</label>
+                                <input type="text" id="editVehModelo" class="form-control" placeholder="Ej: Hilux 4x4" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">Color Exterior</label>
+                                <input type="text" id="editVehColor" class="form-control" placeholder="Ej: Blanco Perlado">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold small">Kilometraje (Odómetro) *</label>
+                                <input type="number" id="editVehKm" class="form-control" min="0" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold small">Número VIN / Chasis</label>
+                                <input type="text" id="editVehVin" class="form-control text-uppercase font-monospace" placeholder="17 caracteres alfanuméricos">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+                            <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-warning px-4 fw-bold">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Actualizar Ficha
+                            </button>
                         </div>
                     </form>
                 </div>

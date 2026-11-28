@@ -550,10 +550,41 @@ async function consultarSeguimientoCliente() {
             `;
         }
 
+        const badgeContadorTab = document.getElementById('badgeContadorHistorialTab');
+        if (badgeContadorTab) {
+            badgeContadorTab.textContent = otsHistorial.length;
+        }
+
+        // Si el vehículo tiene orden activa, abrir en la pestaña de reparación; de lo contrario, en el historial
+        if (otActiva) {
+            cambiarSubTabCliente('activo');
+        } else {
+            cambiarSubTabCliente('historial');
+        }
+
         showToast(`Vehículo ${placa}: Ficha de seguimiento e historial cargados`, 'success');
 
     } catch (err) {
         showToast(err.message, 'danger');
+    }
+}
+
+function cambiarSubTabCliente(tab) {
+    const btnActivo = document.getElementById('tabClienteBtnActivo');
+    const btnHistorial = document.getElementById('tabClienteBtnHistorial');
+    const bloqueActivo = document.getElementById('fichaBloqueActivo');
+    const bloqueHistorial = document.getElementById('fichaBloqueHistorial');
+
+    if (tab === 'historial') {
+        if (btnHistorial) btnHistorial.classList.add('active');
+        if (btnActivo) btnActivo.classList.remove('active');
+        if (bloqueHistorial) bloqueHistorial.classList.remove('d-none');
+        if (bloqueActivo) bloqueActivo.classList.add('d-none');
+    } else {
+        if (btnActivo) btnActivo.classList.add('active');
+        if (btnHistorial) btnHistorial.classList.remove('active');
+        if (bloqueActivo) bloqueActivo.classList.remove('d-none');
+        if (bloqueHistorial) bloqueHistorial.classList.add('d-none');
     }
 }
 
@@ -595,11 +626,16 @@ function actualizarNavbarAuth() {
         if (btnLogin) btnLogin.classList.remove('d-none');
         if (btnLogout) btnLogout.classList.add('d-none');
     }
+
+    if (listaVehiculosGlobal && listaVehiculosGlobal.length > 0) {
+        cargarVehiculosYClientes();
+    }
 }
 
 function abrirModalLogin() {
-    document.getElementById('formLogin').reset();
-    new bootstrap.Modal(document.getElementById('modalLogin')).show();
+    volverAlPortal();
+    cambiarTabPortal('trabajador');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function seleccionarCredencialDemo(user, pass) {
@@ -649,7 +685,13 @@ function cerrarSesion() {
     localStorage.removeItem('autofix_jwt');
     localStorage.removeItem('autofix_user');
     actualizarNavbarAuth();
-    showToast('Sesión cerrada. Modo invitado activo.', 'info');
+
+    // Expulsar al usuario y enviarlo directamente al Login (pestaña Personal Taller)
+    volverAlPortal();
+    cambiarTabPortal('trabajador');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    showToast('Sesión cerrada correctamente.', 'info');
 }
 
 // Variables de estado local en memoria
@@ -1376,7 +1418,18 @@ async function cargarVehiculosYClientes() {
         // Renderizar tabla vehículos
         const tbodyVeh = document.getElementById('tbodyVehiculos');
         tbodyVeh.innerHTML = '';
+        const esAdmin = currentUser && (currentUser.rol === 'ADMIN' || currentUser.rol === 'JEFE_TALLER' || currentUser.rol === 'ORGANIZADOR');
+
         listaVehiculosGlobal.forEach(v => {
+            let btnEditarHtml = '';
+            if (esAdmin) {
+                btnEditarHtml = `
+                    <button class="btn btn-xs btn-outline-warning ms-1" onclick="abrirModalEditarVehiculo(${v.id})" title="Editar Ficha Técnica (Solo Administrador)">
+                        <i class="fa-solid fa-pen-to-square"></i> Editar
+                    </button>
+                `;
+            }
+
             tbodyVeh.innerHTML += `
                 <tr>
                     <td><span class="badge-placa">${v.placa}</span></td>
@@ -1385,9 +1438,10 @@ async function cargarVehiculosYClientes() {
                     <td><i class="fa-solid fa-gauge me-1 text-muted"></i>${(v.kilometraje || 0).toLocaleString()} km</td>
                     <td class="small text-secondary">${mapaClientes[v.clienteId] || 'ID: ' + v.clienteId}</td>
                     <td class="text-center">
-                        <button class="btn btn-xs btn-outline-info" onclick="consultarHistorialDirecto('${v.placa}')" title="Ver Historial">
+                        <button class="btn btn-xs btn-outline-info" onclick="consultarHistorialDirecto('${v.placa}')" title="Ver Historial Clínico">
                             <i class="fa-solid fa-clock-rotate-left"></i> Historial
                         </button>
+                        ${btnEditarHtml}
                     </td>
                 </tr>
             `;
@@ -1446,6 +1500,69 @@ async function guardarNuevoVehiculo(event) {
         }
         showToast('Vehículo registrado exitosamente', 'success');
         bootstrap.Modal.getInstance(document.getElementById('modalNuevoVehiculo')).hide();
+        await cargarVehiculosYClientes();
+    } catch (err) {
+        showToast(err.message, 'danger');
+    }
+}
+
+function abrirModalEditarVehiculo(vehiculoId) {
+    const esAdmin = currentUser && (currentUser.rol === 'ADMIN' || currentUser.rol === 'JEFE_TALLER' || currentUser.rol === 'ORGANIZADOR');
+    if (!esAdmin) {
+        showToast('Acceso denegado: Solo el Administrador / Jefe de Taller puede modificar la ficha vehicular', 'danger');
+        return;
+    }
+
+    const veh = listaVehiculosGlobal.find(v => v.id === vehiculoId);
+    if (!veh) {
+        showToast('Vehículo no encontrado', 'warning');
+        return;
+    }
+
+    document.getElementById('editVehId').value = veh.id;
+    document.getElementById('editVehPlaca').value = veh.placa;
+    document.getElementById('editVehMarca').value = veh.marca || '';
+    document.getElementById('editVehModelo').value = veh.modelo || '';
+    document.getElementById('editVehAnio').value = veh.anio || '';
+    document.getElementById('editVehColor').value = veh.color || '';
+    document.getElementById('editVehKm').value = veh.kilometraje || 0;
+    document.getElementById('editVehVin').value = veh.numeroVin || '';
+
+    new bootstrap.Modal(document.getElementById('modalEditarVehiculo')).show();
+}
+
+async function guardarEdicionVehiculo(event) {
+    event.preventDefault();
+    const esAdmin = currentUser && (currentUser.rol === 'ADMIN' || currentUser.rol === 'JEFE_TALLER' || currentUser.rol === 'ORGANIZADOR');
+    if (!esAdmin) {
+        showToast('Acceso denegado: Solo el Administrador / Jefe de Taller puede modificar la ficha vehicular', 'danger');
+        return;
+    }
+
+    const vehId = document.getElementById('editVehId').value;
+    const payload = {
+        marca: document.getElementById('editVehMarca').value.trim(),
+        modelo: document.getElementById('editVehModelo').value.trim(),
+        anio: parseInt(document.getElementById('editVehAnio').value),
+        color: document.getElementById('editVehColor').value.trim() || null,
+        kilometraje: parseInt(document.getElementById('editVehKm').value),
+        numeroVin: document.getElementById('editVehVin').value.trim() || null
+    };
+
+    try {
+        const res = await fetch(`${API_BASE}/vehiculos/${vehId}`, {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.mensaje || 'Error al actualizar datos del vehículo');
+        }
+
+        showToast('Ficha técnica del vehículo actualizada exitosamente', 'success');
+        bootstrap.Modal.getInstance(document.getElementById('modalEditarVehiculo')).hide();
         await cargarVehiculosYClientes();
     } catch (err) {
         showToast(err.message, 'danger');

@@ -52,6 +52,30 @@ public class VehiculoService implements VehiculoUseCase {
     }
 
     @Override
+    public Vehiculo actualizarVehiculo(Long id, String marca, String modelo, Integer anio, String color, Integer kilometraje, String numeroVin) {
+        Vehiculo vehiculo = obtenerPorId(id);
+        if (marca != null && !marca.trim().isEmpty()) {
+            vehiculo.setMarca(marca.trim());
+        }
+        if (modelo != null && !modelo.trim().isEmpty()) {
+            vehiculo.setModelo(modelo.trim());
+        }
+        if (anio != null) {
+            vehiculo.setAnio(anio);
+        }
+        if (color != null && !color.trim().isEmpty()) {
+            vehiculo.setColor(color.trim());
+        }
+        if (kilometraje != null && kilometraje >= 0) {
+            vehiculo.setKilometraje(kilometraje);
+        }
+        if (numeroVin != null && !numeroVin.trim().isEmpty()) {
+            vehiculo.setNumeroVin(numeroVin.trim());
+        }
+        return vehiculoRepository.guardar(vehiculo);
+    }
+
+    @Override
     public Vehiculo actualizarKilometraje(Long id, Integer nuevoKilometraje) {
         Vehiculo vehiculo = obtenerPorId(id);
         if (nuevoKilometraje == null || nuevoKilometraje < 0) {

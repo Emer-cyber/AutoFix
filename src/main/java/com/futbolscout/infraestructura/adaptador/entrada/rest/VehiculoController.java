@@ -3,6 +3,7 @@ package com.futbolscout.infraestructura.adaptador.entrada.rest;
 import com.futbolscout.dominio.modelo.Vehiculo;
 import com.futbolscout.dominio.puerto.entrada.VehiculoUseCase;
 import com.futbolscout.infraestructura.adaptador.entrada.rest.dto.ActualizarKilometrajeDTO;
+import com.futbolscout.infraestructura.adaptador.entrada.rest.dto.ActualizarVehiculoDTO;
 import com.futbolscout.infraestructura.adaptador.entrada.rest.dto.CrearVehiculoDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -44,6 +45,14 @@ public class VehiculoController {
     @Operation(summary = "Actualizar el odómetro / kilometraje del vehículo")
     public ResponseEntity<Vehiculo> actualizarKilometraje(@PathVariable Long id, @Valid @RequestBody ActualizarKilometrajeDTO dto) {
         return ResponseEntity.ok(vehiculoUseCase.actualizarKilometraje(id, dto.nuevoKilometraje()));
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Actualizar datos completos del vehículo (Solo Administrador / Jefe de Taller)")
+    public ResponseEntity<Vehiculo> actualizar(@PathVariable Long id, @Valid @RequestBody ActualizarVehiculoDTO dto) {
+        return ResponseEntity.ok(vehiculoUseCase.actualizarVehiculo(
+                id, dto.marca(), dto.modelo(), dto.anio(), dto.color(), dto.kilometraje(), dto.numeroVin()
+        ));
     }
 
     @GetMapping

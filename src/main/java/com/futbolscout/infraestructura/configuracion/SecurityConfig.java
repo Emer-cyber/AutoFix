@@ -47,6 +47,9 @@ public class SecurityConfig {
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Modificación de vehículos: RESTRINGIDO EXCLUSIVAMENTE AL ROL ADMIN / JEFE_TALLER
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/vehiculos/**").hasAnyRole("ADMIN", "JEFE_TALLER", "ORGANIZADOR")
+
                         // Endpoints públicos de documentación y autenticación
                         .requestMatchers(
                                 "/api/v1/autenticacion/**",

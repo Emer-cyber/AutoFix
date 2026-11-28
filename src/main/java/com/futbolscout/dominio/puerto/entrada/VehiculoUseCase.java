@@ -8,6 +8,7 @@ import java.util.List;
  */
 public interface VehiculoUseCase {
     Vehiculo registrarVehiculo(String placa, String marca, String modelo, Integer anio, String color, Integer kilometraje, String numeroVin, Long clienteId);
+    Vehiculo actualizarVehiculo(Long id, String marca, String modelo, Integer anio, String color, Integer kilometraje, String numeroVin);
     Vehiculo actualizarKilometraje(Long id, Integer nuevoKilometraje);
     Vehiculo obtenerPorId(Long id);
     Vehiculo buscarPorPlaca(String placa);
