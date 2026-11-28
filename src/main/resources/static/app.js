@@ -484,11 +484,6 @@ async function consultarSeguimientoCliente() {
 
         renderizarHistorialClienteFiltrado(otsHistorialClienteGlobal);
 
-        const badgeContadorTab = document.getElementById('badgeContadorHistorialTab');
-        if (badgeContadorTab) {
-            badgeContadorTab.textContent = otsHistorial.length;
-        }
-
         // Si el vehículo tiene orden activa, abrir en la pestaña de reparación; de lo contrario, en el historial
         if (otActiva) {
             cambiarSubTabCliente('activo');
@@ -679,17 +674,20 @@ function cambiarSubTabCliente(tab) {
     const btnHistorial = document.getElementById('tabClienteBtnHistorial');
     const bloqueActivo = document.getElementById('fichaBloqueActivo');
     const bloqueHistorial = document.getElementById('fichaBloqueHistorial');
+    const toolbarFiltros = document.getElementById('toolbarFiltrosFechas');
 
     if (tab === 'historial') {
         if (btnHistorial) btnHistorial.classList.add('active');
         if (btnActivo) btnActivo.classList.remove('active');
         if (bloqueHistorial) bloqueHistorial.classList.remove('d-none');
         if (bloqueActivo) bloqueActivo.classList.add('d-none');
+        if (toolbarFiltros) toolbarFiltros.classList.remove('d-none');
     } else {
         if (btnActivo) btnActivo.classList.add('active');
         if (btnHistorial) btnHistorial.classList.remove('active');
         if (bloqueActivo) bloqueActivo.classList.remove('d-none');
         if (bloqueHistorial) bloqueHistorial.classList.add('d-none');
+        if (toolbarFiltros) toolbarFiltros.classList.add('d-none');
     }
 }
 

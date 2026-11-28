@@ -219,15 +219,34 @@
                 </div>
             </div>
 
-            <!-- PESTAÑAS DUALES DE CLIENTE: MANTENIMIENTO ACTIVO VS HISTORIAL CLÍNICO -->
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <button type="button" class="btn-tab-cliente active" id="tabClienteBtnActivo" onclick="cambiarSubTabCliente('activo')">
-                    <i class="fa-solid fa-wrench me-2"></i> Estado de la Reparación
-                </button>
-                <button type="button" class="btn-tab-cliente" id="tabClienteBtnHistorial" onclick="cambiarSubTabCliente('historial')">
-                    <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial Clínico Vehicular
-                    <span class="badge bg-danger rounded-pill ms-2" id="badgeContadorHistorialTab">1</span>
-                </button>
+            <!-- PESTAÑAS DUALES DE CLIENTE & BARRA DE FILTROS ALINEADA A LA DERECHA -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn-tab-cliente active" id="tabClienteBtnActivo" onclick="cambiarSubTabCliente('activo')">
+                        <i class="fa-solid fa-wrench me-2"></i> Estado de la Reparación
+                    </button>
+                    <button type="button" class="btn-tab-cliente" id="tabClienteBtnHistorial" onclick="cambiarSubTabCliente('historial')">
+                        <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial Clínico Vehicular
+                    </button>
+                </div>
+
+                <!-- Filtros de fecha compactos acomodados a la derecha -->
+                <div id="toolbarFiltrosFechas" class="d-none d-flex align-items-center gap-2 flex-wrap bg-dark bg-opacity-75 py-1 px-3 rounded-pill border border-secondary border-opacity-50">
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="text-light fw-bold" style="font-size: 0.75rem;">Desde:</span>
+                        <input type="date" id="filtroHistorialDesde" class="form-control form-control-sm compact-date-input" onchange="filtrarHistorialCliente()">
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="text-light fw-bold" style="font-size: 0.75rem;">Hasta:</span>
+                        <input type="date" id="filtroHistorialHasta" class="form-control form-control-sm compact-date-input" onchange="filtrarHistorialCliente()">
+                    </div>
+                    <button type="button" class="btn btn-sm btn-primary rounded-pill px-2 py-0 fw-semibold" style="font-size: 0.78rem; height: 28px;" onclick="filtrarHistorialCliente()" title="Filtrar por fechas">
+                        <i class="fa-solid fa-filter me-1"></i> Filtrar
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2 py-0" style="font-size: 0.78rem; height: 28px;" onclick="limpiarFiltroHistorialCliente()" title="Ver todas las fechas">
+                        <i class="fa-solid fa-rotate-left me-1"></i> Todos
+                    </button>
+                </div>
             </div>
 
             <!-- BLOQUE 1: MANTENIMIENTO ACTIVO EN TALLER -->
@@ -319,32 +338,6 @@
                     <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fw-bold" id="fichaHistorialBadgeConteo">
                         1 reparación histórica
                     </span>
-                </div>
-
-                <!-- Barra de Filtros por Fechas para el Historial Clínico -->
-                <div class="p-3 bg-light rounded-4 border mb-3">
-                    <div class="row g-2 align-items-center">
-                        <div class="col-md-4 col-sm-6">
-                            <label class="form-label small fw-bold text-muted mb-1" for="filtroHistorialDesde">
-                                <i class="fa-solid fa-calendar me-1 text-primary"></i> Desde:
-                            </label>
-                            <input type="date" id="filtroHistorialDesde" class="form-control form-control-sm" onchange="filtrarHistorialCliente()">
-                        </div>
-                        <div class="col-md-4 col-sm-6">
-                            <label class="form-label small fw-bold text-muted mb-1" for="filtroHistorialHasta">
-                                <i class="fa-solid fa-calendar-check me-1 text-primary"></i> Hasta:
-                            </label>
-                            <input type="date" id="filtroHistorialHasta" class="form-control form-control-sm" onchange="filtrarHistorialCliente()">
-                        </div>
-                        <div class="col-md-4 col-12 d-flex align-items-end gap-2 pt-2 pt-md-0">
-                            <button type="button" class="btn btn-sm btn-primary fw-semibold flex-grow-1" onclick="filtrarHistorialCliente()">
-                                <i class="fa-solid fa-filter me-1"></i> Filtrar
-                            </button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltroHistorialCliente()" title="Ver todas las fechas">
-                                <i class="fa-solid fa-rotate-left me-1"></i> Todos
-                            </button>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Contenedor Dinámico del Historial Clínico -->

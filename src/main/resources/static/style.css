@@ -932,3 +932,16 @@ body {
     color: #ffffff;
     box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
 }
+
+.compact-date-input {
+    width: 125px !important;
+    max-width: 125px !important;
+    font-size: 0.75rem !important;
+    padding: 0.2rem 0.4rem !important;
+    height: 28px !important;
+    border-radius: 6px !important;
+    background-color: #ffffff !important;
+    border: 1px solid #94a3b8 !important;
+    color: #0f172a !important;
+    line-height: 1 !important;
+}
