@@ -142,6 +142,7 @@ public class DataInitializer implements CommandLineRunner {
         }
 
         if (!clienteUseCase.listarTodos().isEmpty()) {
+            asegurarSegundaReparacionHistorica();
             return;
         }
 
@@ -213,7 +214,27 @@ public class DataInitializer implements CommandLineRunner {
         otHistCargada.setFechaSalida(LocalDateTime.now().minusDays(27));
         ordenTrabajoRepository.guardar(otHistCargada);
 
-        // 5.2. Orden de Trabajo Activa en Proceso para demostración
+        // 5.2. Segunda Orden de Trabajo Histórica Concluida (Hoja de vida previa: Sistema eléctrico y batería)
+        OrdenTrabajo otHist2 = ordenTrabajoUseCase.abrirOrden(
+                hilux.getId(),
+                "Dificultad de arranque en frío por las mañanas, testigo de batería intermitente y caída de tensión",
+                LocalDateTime.now().minusDays(59),
+                "Mantenimiento eléctrico preventivo del sistema de arranque y carga"
+        );
+        ordenTrabajoUseCase.asignarMecanico(otHist2.getId(), mec4.getId(), "Batería original con degradación severa de celdas y sulfatación en terminales.");
+        ordenTrabajoUseCase.agregarServicio(otHist2.getId(), "Diagnóstico computarizado de sistema de carga y alternador", new BigDecimal("80.00"));
+        ordenTrabajoUseCase.agregarServicio(otHist2.getId(), "Instalación de batería nueva, limpieza y protección anticorrosiva de bornes", new BigDecimal("40.00"));
+        ordenTrabajoUseCase.agregarRepuesto(otHist2.getId(), rep5.getId(), 1); // Batería Bosch S5
+        ordenTrabajoUseCase.liquidarYFinalizar(otHist2.getId(), "Sustitución de acumulador por batería Bosch S5 12V 70Ah, bornes desulfatados y protegidos. Alternador cargando a 14.2V estable.");
+        ordenTrabajoUseCase.entregarVehiculo(otHist2.getId());
+
+        // Ajustar fechas pasadas exactas para que el cálculo de demora en el portal muestre 28 horas (1 día y 4 hrs)
+        OrdenTrabajo otHist2Cargada = ordenTrabajoUseCase.obtenerPorId(otHist2.getId());
+        otHist2Cargada.setFechaIngreso(LocalDateTime.now().minusDays(60).minusHours(4));
+        otHist2Cargada.setFechaSalida(LocalDateTime.now().minusDays(59));
+        ordenTrabajoRepository.guardar(otHist2Cargada);
+
+        // 5.3. Orden de Trabajo Activa en Proceso para demostración
         OrdenTrabajo otDemo = ordenTrabajoUseCase.abrirOrden(
                 hilux.getId(),
                 "Mantenimiento preventivo 70,000 km, afinamiento electrónico y revisión general",
@@ -239,7 +260,69 @@ public class DataInitializer implements CommandLineRunner {
 
         System.out.println(">>> [AutoFix Pro] Datos precargados exitosamente:");
         System.out.println(">>> - 3 Clientes, 3 Vehículos, 4 Mecánicos especializados, 5 Repuestos en catálogo.");
-        System.out.println(">>> - 1 Orden Histórica Entregada (Código: " + otHist.getCodigoOT() + ") con tiempo de demora de 26 hrs.");
+        System.out.println(">>> - 2 Órdenes Históricas Entregadas para " + hilux.getPlaca() + " (OTs: " + otHist.getCodigoOT() + ", " + otHist2.getCodigoOT() + ").");
         System.out.println(">>> - 1 Orden Activa en Taller (Código: " + otDemo.getCodigoOT() + ") en estado EN_REPARACION.");
+    }
+
+    /**
+     * Asegura que el vehículo con placa V7A-456 cuente con al menos dos reparaciones
+     * históricas completadas en su hoja de vida clínica vehicular.
+     */
+    private void asegurarSegundaReparacionHistorica() {
+        try {
+            Vehiculo hilux = vehiculoUseCase.buscarPorPlaca("V7A-456");
+            if (hilux == null) return;
+
+            List<OrdenTrabajo> ots = ordenTrabajoUseCase.consultarHistorialPorPlaca("V7A-456");
+            long entregadas = ots.stream().filter(o -> o.getEstado() == EstadoOrdenTrabajo.ENTREGADO).count();
+            if (entregadas >= 2) {
+                return;
+            }
+
+            Mecanico mecElectrico = mecanicoUseCase.listarTodos().stream()
+                    .filter(m -> m.getEspecialidad() == EspecialidadMecanico.SISTEMA_ELECTRICO)
+                    .findFirst()
+                    .orElse(!mecanicoUseCase.listarTodos().isEmpty() ? mecanicoUseCase.listarTodos().get(0) : null);
+
+            Repuesto repBateria = repuestoUseCase.listarCatalogo().stream()
+                    .filter(r -> "BAT-BOS-S5".equals(r.getCodigoOEM()))
+                    .findFirst()
+                    .orElse(null);
+
+            String nombreMec = mecElectrico != null ?
+                    mecElectrico.getNombreCompleto() + " (" + mecElectrico.getEspecialidad() + ")" :
+                    "Edgar Mamani (SISTEMA_ELECTRICO)";
+            Long idMec = mecElectrico != null ? mecElectrico.getId() : 4L;
+
+            OrdenTrabajo otHist2 = new OrdenTrabajo(
+                    null,
+                    "OT-2609-1000",
+                    hilux.getId(),
+                    hilux.getPlaca(),
+                    hilux.getClienteId(),
+                    "Juan Carlos Perez Gomez",
+                    idMec,
+                    nombreMec,
+                    LocalDateTime.now().minusDays(60).minusHours(4),
+                    LocalDateTime.now().minusDays(59),
+                    EstadoOrdenTrabajo.ENTREGADO,
+                    "Dificultad de arranque en frío por las mañanas, testigo de batería intermitente y caída de tensión",
+                    "Sustitución de acumulador por batería Bosch S5 12V 70Ah, bornes desulfatados y protegidos. Alternador cargando a 14.2V estable.",
+                    "Mantenimiento eléctrico preventivo del sistema de arranque y carga"
+            );
+            otHist2.setFechaSalida(LocalDateTime.now().minusDays(59));
+
+            otHist2.agregarServicio(new DetalleServicioOT(null, null, "Diagnóstico computarizado de sistema de carga y alternador", new BigDecimal("80.00")));
+            otHist2.agregarServicio(new DetalleServicioOT(null, null, "Instalación de batería nueva, limpieza y protección anticorrosiva de bornes", new BigDecimal("40.00")));
+
+            if (repBateria != null) {
+                otHist2.agregarRepuesto(new DetalleRepuestoOT(null, null, repBateria.getId(), repBateria.getNombre(), 1, repBateria.getPrecioVenta()));
+            }
+
+            ordenTrabajoRepository.guardar(otHist2);
+            System.out.println(">>> [AutoFix Pro] Segunda reparación histórica asegurada para placa V7A-456 (OT: OT-2609-1000).");
+        } catch (Exception e) {
+            System.err.println(">>> [AutoFix Pro] Error asegurando segunda reparación histórica: " + e.getMessage());
+        }
     }
 }
