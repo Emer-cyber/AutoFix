@@ -475,80 +475,14 @@ async function consultarSeguimientoCliente() {
         }
 
         // Rellenar BLOQUE 2: Historial Clínico de Reparaciones Pasadas
-        const contenedorHistorial = document.getElementById('fichaContenedorHistorial');
-        const badgeConteo = document.getElementById('fichaHistorialBadgeConteo');
+        otsHistorialClienteGlobal = otsHistorial;
 
-        badgeConteo.textContent = `${otsHistorial.length} reparación${otsHistorial.length === 1 ? '' : 'es'} histórica${otsHistorial.length === 1 ? '' : 's'}`;
+        const inDesde = document.getElementById('filtroHistorialDesde');
+        const inHasta = document.getElementById('filtroHistorialHasta');
+        if (inDesde) inDesde.value = '';
+        if (inHasta) inHasta.value = '';
 
-        if (otsHistorial.length > 0) {
-            contenedorHistorial.innerHTML = otsHistorial.map(ot => {
-                const demoraTexto = calcularTiempoDemora(ot.fechaIngreso, ot.fechaSalida);
-                const fechaIngresoTxt = formatearFechaLegible(ot.fechaIngreso);
-                const fechaSalidaTxt = formatearFechaLegible(ot.fechaSalida);
-                const totalItems = (ot.servicios?.length || 0) + (ot.repuestosUsados?.length || 0);
-
-                return `
-                    <div class="timeline-history-item">
-                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2 pb-2 border-bottom">
-                            <div class="d-flex align-items-center flex-wrap gap-2">
-                                <span class="badge bg-success text-white px-2 py-1 small fw-bold">
-                                    <i class="fa-solid fa-circle-check me-1"></i> CONCLUIDO Y ENTREGADO
-                                </span>
-                                <strong class="text-dark fs-6">${ot.codigoOT}</strong>
-                                <span class="text-muted small">&bull; Ingreso: ${fechaIngresoTxt} | Salida: ${fechaSalidaTxt}</span>
-                            </div>
-                            <div class="badge-demora-tiempo">
-                                <i class="fa-solid fa-stopwatch"></i> Demora: ${demoraTexto}
-                            </div>
-                        </div>
-
-                        <div class="row g-3">
-                            <div class="col-lg-7">
-                                <div class="mb-2">
-                                    <span class="text-muted small d-block fw-bold">
-                                        <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Fallo / Síntoma Reportado:
-                                    </span>
-                                    <span class="text-dark fw-semibold small">${ot.fallaReportada || 'Mantenimiento preventivo'}</span>
-                                </div>
-                                <div class="mb-2">
-                                    <span class="text-muted small d-block fw-bold">
-                                        <i class="fa-solid fa-circle-check text-success me-1"></i> Diagnóstico &amp; Solución Técnica Aplicada:
-                                    </span>
-                                    <span class="text-secondary small">${ot.diagnosticoTecnico || 'Inspección, reemplazo de partes y prueba de operatividad completada con éxito.'}</span>
-                                </div>
-                                <div class="small text-muted mt-2">
-                                    <strong>Mecánico Certificado:</strong> <span class="text-primary fw-semibold">${ot.nombreMecanico || 'Técnico Especialista'}</span>
-                                    ${ot.kilometraje ? ` &bull; <strong>Kilometraje:</strong> ${ot.kilometraje.toLocaleString()} km` : ''}
-                                </div>
-                            </div>
-                            <div class="col-lg-5">
-                                <div class="p-2 bg-white rounded-3 border">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <span class="fw-bold small text-dark">Repuestos &amp; Servicios:</span>
-                                        <span class="badge bg-light text-secondary border small">${totalItems} ítems</span>
-                                    </div>
-                                    <ul class="list-unstyled mb-2 small text-secondary" style="font-size: 0.8rem;">
-                                        ${generarResumenItemsHistorial(ot)}
-                                    </ul>
-                                    <div class="d-flex justify-content-between align-items-center pt-1 border-top">
-                                        <span class="small fw-bold text-dark">Total Liquidado:</span>
-                                        <strong class="text-success fs-6">S/ ${(ot.costoTotal || 0).toFixed(2)}</strong>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        } else {
-            contenedorHistorial.innerHTML = `
-                <div class="p-4 text-center text-muted bg-light rounded-4 border">
-                    <i class="fa-solid fa-clipboard-list fs-2 text-secondary mb-2 d-block"></i>
-                    <h6 class="fw-bold text-dark mb-1">Sin reparaciones históricas anteriores</h6>
-                    <p class="small mb-0">Este vehículo no registra mantenimientos concluidos anteriormente en AutoFix Pro. Sus futuros servicios finalizados aparecerán cronológicamente en esta hoja de vida.</p>
-                </div>
-            `;
-        }
+        renderizarHistorialClienteFiltrado(otsHistorialClienteGlobal);
 
         const badgeContadorTab = document.getElementById('badgeContadorHistorialTab');
         if (badgeContadorTab) {
@@ -567,6 +501,177 @@ async function consultarSeguimientoCliente() {
     } catch (err) {
         showToast(err.message, 'danger');
     }
+}
+
+// Variable global para almacenar el historial de órdenes del cliente consultado
+let otsHistorialClienteGlobal = [];
+
+function renderizarHistorialClienteFiltrado(lista) {
+    const contenedorHistorial = document.getElementById('fichaContenedorHistorial');
+    const badgeConteo = document.getElementById('fichaHistorialBadgeConteo');
+
+    if (badgeConteo) {
+        badgeConteo.textContent = `${lista.length} reparación${lista.length === 1 ? '' : 'es'} registrada${lista.length === 1 ? '' : 's'}`;
+    }
+
+    if (!lista || lista.length === 0) {
+        contenedorHistorial.innerHTML = `
+            <div class="p-4 text-center text-muted bg-light rounded-4 border">
+                <i class="fa-solid fa-calendar-xmark fs-2 text-secondary mb-2 d-block"></i>
+                <h6 class="fw-bold text-dark mb-1">No se encontraron reparaciones registradas</h6>
+                <p class="small mb-0">No hay atenciones mecánicas que coincidan con el periodo de fechas seleccionado. Presione "Todos" para restablecer la vista.</p>
+            </div>
+        `;
+        return;
+    }
+
+    contenedorHistorial.innerHTML = lista.map((ot, idx) => {
+        const demoraTexto = calcularTiempoDemora(ot.fechaIngreso, ot.fechaSalida);
+        const fechaIngresoTxt = formatearFechaLegible(ot.fechaIngreso);
+        const fechaSalidaTxt = formatearFechaLegible(ot.fechaSalida);
+        const totalItems = (ot.servicios?.length || 0) + (ot.repuestosUsados?.length || 0);
+
+        return `
+            <div class="timeline-history-item">
+                <!-- FILA RESUMEN PRINCIPAL (Siempre visible, en el orden exacto: fechas, precio, demora, botón) -->
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <!-- 1. Fecha de ingreso y salida -->
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="p-2 bg-primary-subtle text-primary rounded-3">
+                            <i class="fa-regular fa-calendar-days fs-6"></i>
+                        </div>
+                        <div class="small">
+                            <span class="text-dark fw-bold">Ingreso:</span> <span class="font-monospace text-secondary">${fechaIngresoTxt}</span>
+                            <span class="text-muted mx-1">|</span>
+                            <span class="text-dark fw-bold">Salida:</span> <span class="font-monospace text-secondary">${fechaSalidaTxt}</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Precio final -->
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="text-muted small fw-bold">Precio Final:</span>
+                        <strong class="text-success fs-5">S/ ${(ot.costoTotal || 0).toFixed(2)}</strong>
+                    </div>
+
+                    <!-- 3. Lo que se ha demorado -->
+                    <div class="badge-demora-tiempo">
+                        <i class="fa-solid fa-stopwatch"></i> Demora: ${demoraTexto}
+                    </div>
+
+                    <!-- 4. Botón desplegable para ver u ocultar la información completa -->
+                    <div>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold" onclick="toggleDetalleHistorial(${idx})" id="btnToggleHistorial-${idx}">
+                            Ver Detalle <i class="fa-solid fa-chevron-down ms-1" id="iconoToggleHistorial-${idx}"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DETALLE COMPLETO (Oculto por defecto, se despliega al presionar el botón) -->
+                <div id="detalleHistorial-${idx}" class="d-none pt-3 mt-3 border-top">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-success text-white px-2 py-1 small fw-bold">
+                                <i class="fa-solid fa-circle-check me-1"></i> CONCLUIDO Y ENTREGADO
+                            </span>
+                            <strong class="text-dark fs-6">${ot.codigoOT}</strong>
+                        </div>
+                        <div class="small text-muted">
+                            <i class="fa-solid fa-user-gear me-1 text-primary"></i> <strong>Mecánico Certificado:</strong> <span class="text-primary fw-semibold">${ot.nombreMecanico || 'Técnico Especialista'}</span>
+                            ${ot.kilometraje ? ` &bull; <strong>Kilometraje al ingreso:</strong> ${ot.kilometraje.toLocaleString()} km` : ''}
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-lg-7">
+                            <div class="p-3 bg-white rounded-3 border h-100">
+                                <div class="mb-3">
+                                    <span class="text-muted small d-block fw-bold mb-1">
+                                        <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Fallo / Síntoma Reportado:
+                                    </span>
+                                    <span class="text-dark fw-semibold small">${ot.fallaReportada || 'Mantenimiento preventivo'}</span>
+                                </div>
+                                <div>
+                                    <span class="text-muted small d-block fw-bold mb-1">
+                                        <i class="fa-solid fa-circle-check text-success me-1"></i> Diagnóstico &amp; Solución Técnica Aplicada:
+                                    </span>
+                                    <span class="text-secondary small">${ot.diagnosticoTecnico || 'Inspección, reemplazo de partes y prueba de operatividad completada con éxito.'}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="p-3 bg-white rounded-3 border h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-bold small text-dark"><i class="fa-solid fa-list-check text-primary me-1"></i> Repuestos &amp; Servicios:</span>
+                                    <span class="badge bg-light text-secondary border small">${totalItems} ítems</span>
+                                </div>
+                                <ul class="list-unstyled mb-2 small text-secondary" style="font-size: 0.8rem;">
+                                    ${generarResumenItemsHistorial(ot)}
+                                </ul>
+                                <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top">
+                                    <span class="small fw-bold text-dark">Total Liquidado:</span>
+                                    <strong class="text-success fs-5">S/ ${(ot.costoTotal || 0).toFixed(2)}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function toggleDetalleHistorial(idx) {
+    const detalle = document.getElementById(`detalleHistorial-${idx}`);
+    const btn = document.getElementById(`btnToggleHistorial-${idx}`);
+    if (!detalle || !btn) return;
+
+    const estaOculto = detalle.classList.contains('d-none');
+    if (estaOculto) {
+        detalle.classList.remove('d-none');
+        btn.innerHTML = 'Ocultar <i class="fa-solid fa-chevron-up ms-1"></i>';
+        btn.classList.remove('btn-outline-danger');
+        btn.classList.add('btn-danger');
+    } else {
+        detalle.classList.add('d-none');
+        btn.innerHTML = 'Ver Detalle <i class="fa-solid fa-chevron-down ms-1"></i>';
+        btn.classList.remove('btn-danger');
+        btn.classList.add('btn-outline-danger');
+    }
+}
+
+function filtrarHistorialCliente() {
+    const inDesde = document.getElementById('filtroHistorialDesde');
+    const inHasta = document.getElementById('filtroHistorialHasta');
+    const desdeVal = inDesde ? inDesde.value : '';
+    const hastaVal = inHasta ? inHasta.value : '';
+
+    let filtradas = [...otsHistorialClienteGlobal];
+
+    if (desdeVal) {
+        const fechaDesde = new Date(desdeVal + 'T00:00:00');
+        filtradas = filtradas.filter(ot => {
+            const f = new Date(ot.fechaIngreso || ot.fechaSalida);
+            return f >= fechaDesde;
+        });
+    }
+
+    if (hastaVal) {
+        const fechaHasta = new Date(hastaVal + 'T23:59:59');
+        filtradas = filtradas.filter(ot => {
+            const f = new Date(ot.fechaSalida || ot.fechaIngreso);
+            return f <= fechaHasta;
+        });
+    }
+
+    renderizarHistorialClienteFiltrado(filtradas);
+}
+
+function limpiarFiltroHistorialCliente() {
+    const inDesde = document.getElementById('filtroHistorialDesde');
+    const inHasta = document.getElementById('filtroHistorialHasta');
+    if (inDesde) inDesde.value = '';
+    if (inHasta) inHasta.value = '';
+    renderizarHistorialClienteFiltrado(otsHistorialClienteGlobal);
 }
 
 function cambiarSubTabCliente(tab) {

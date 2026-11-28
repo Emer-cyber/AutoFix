@@ -321,6 +321,32 @@
                     </span>
                 </div>
 
+                <!-- Barra de Filtros por Fechas para el Historial Clínico -->
+                <div class="p-3 bg-light rounded-4 border mb-3">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1" for="filtroHistorialDesde">
+                                <i class="fa-solid fa-calendar me-1 text-primary"></i> Desde:
+                            </label>
+                            <input type="date" id="filtroHistorialDesde" class="form-control form-control-sm" onchange="filtrarHistorialCliente()">
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1" for="filtroHistorialHasta">
+                                <i class="fa-solid fa-calendar-check me-1 text-primary"></i> Hasta:
+                            </label>
+                            <input type="date" id="filtroHistorialHasta" class="form-control form-control-sm" onchange="filtrarHistorialCliente()">
+                        </div>
+                        <div class="col-md-4 col-12 d-flex align-items-end gap-2 pt-2 pt-md-0">
+                            <button type="button" class="btn btn-sm btn-primary fw-semibold flex-grow-1" onclick="filtrarHistorialCliente()">
+                                <i class="fa-solid fa-filter me-1"></i> Filtrar
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="limpiarFiltroHistorialCliente()" title="Ver todas las fechas">
+                                <i class="fa-solid fa-rotate-left me-1"></i> Todos
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Contenedor Dinámico del Historial Clínico -->
                 <div id="fichaContenedorHistorial">
                     <!-- Se rellena vía JavaScript -->
