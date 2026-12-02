@@ -1,0 +1,116 @@
+/* AutoFix Pro: identidad compartida y adaptación de las vistas del producto. */
+:root {
+    --af-cyan-accent: #b91c1c;
+    --af-cyan-light: #fecaca;
+    --bs-primary: #b91c1c;
+    --bs-primary-rgb: 185, 28, 28;
+    --af-radius: 12px;
+    --af-border: #dce2e9;
+}
+body { min-height: 100dvh; }
+img { max-width: 100%; }
+input, select, textarea { min-width: 0; }
+.tab-content, .tab-pane, .container-fluid, main, .card { min-width: 0; }
+.btn { min-height: 36px; }
+.btn-primary { --bs-btn-bg:#b91c1c; --bs-btn-border-color:#b91c1c; --bs-btn-hover-bg:#991b1b; --bs-btn-hover-border-color:#991b1b; --bs-btn-active-bg:#7f1d1d; --bs-btn-active-border-color:#7f1d1d; --bs-btn-disabled-bg:#b91c1c; --bs-btn-disabled-border-color:#b91c1c; }
+.btn-outline-primary { --bs-btn-color:#b91c1c; --bs-btn-border-color:#b91c1c; --bs-btn-hover-bg:#b91c1c; --bs-btn-hover-border-color:#b91c1c; --bs-btn-active-bg:#991b1b; --bs-btn-active-border-color:#991b1b; }
+.form-control:focus, .form-select:focus { border-color:#b91c1c; box-shadow:0 0 0 3px rgb(185 28 28 / 15%); }
+:where(button, a, input, select, textarea):focus-visible { outline:3px solid #b91c1c; outline-offset:3px; }
+.password-toggle:focus-visible { outline:3px solid #b91c1c; outline-offset:4px; }
+.af-navbar { background:#101827; border-bottom:2px solid #b91c1c; }
+.af-navbar-inner { padding:0.4rem 1.5rem; gap:1rem; }
+.brand-logo { width:38px; height:38px; }
+.brand-accent { color:#fca5a5; }
+.brand-subtitle { color:#cbd5e1; font-size:0.72rem; font-weight:500; letter-spacing:0.04em; }
+.af-navbar-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:0.65rem; }
+.navbar-brand { font-size:1.15rem; margin-right:1rem; }
+.af-navbar-actions .btn { white-space:nowrap; }
+.notification-list { max-height:380px; overflow-y:auto; padding:0.5rem; }
+.nav-pills-af { gap:0.25rem; }
+.nav-pills-af .nav-link { padding:0.65rem 0.85rem; font-size:0.9rem; }
+.nav-pills-af .nav-link.active { background:#b91c1c; box-shadow:0 3px 9px rgb(185 28 28 / 15%); }
+.portal-hero-container { min-height:100dvh; }
+.cleanride-login-card { border-radius:20px; }
+.btn-cleanride-red { background:#b91c1c; box-shadow:0 4px 12px rgb(185 28 28 / 16%); }
+.btn-cleanride-red:hover { background:#991b1b; }
+.plate-input-part { flex:1; width:0; }
+.cleanride-input-field::placeholder { color:#64748b; opacity:1; }
+.stepper-steps { gap:0.5rem; }
+.step-node { flex:1; min-width:0; width:auto; }
+.step-label { font-size:0.8rem; line-height:1.3; }
+.btn-tab-cliente { height:auto; min-height:44px; padding:0.65rem 1rem; line-height:1.3; }
+.section-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+.filter-toolbar { display:flex; flex-wrap:wrap; gap:1rem; }
+.filter-toolbar > div { flex:1 1 12rem; }
+.panel-table { background:white; border:1px solid var(--af-border); border-radius:var(--af-radius); }
+.af-table td { vertical-align:middle; }
+.af-table small { overflow-wrap:anywhere; }
+.kanban-col { min-width:290px; max-width:330px; }
+.kanban-cards:empty::before { content:'Sin órdenes en esta etapa'; padding:1rem 0; color:#64748b; text-align:center; font-size:0.9rem; }
+.oculta-por-filtro { display:none !important; }
+#tab-kanban > .d-flex { flex-wrap:wrap; }
+#tab-kanban h4 { font-size:1.25rem; }
+.table-responsive { max-width:100%; }
+.demo-accounts-box { border-left:3px solid #b91c1c; }
+.kpi-card { height:100%; }
+.badge-stock-critical { animation:none; }
+.step-node.active .step-circle, .step-active .step-circle { animation:none; }
+
+@media (max-width: 991.98px) {
+    .af-navbar-inner { padding:0.4rem 1rem; }
+    .af-navbar-actions { justify-content:flex-start; padding:1rem 0 0.5rem; }
+    .af-navbar .navbar-collapse { flex-basis:100%; width:100%; }
+    .notif-dropdown-menu { position:fixed; top:80px; left:1rem; right:1rem; width:auto; max-width:none; }
+    #mainTabs { display:flex; flex-wrap:nowrap; overflow-x:auto; padding:0.5rem !important; }
+    #mainTabs .nav-item { flex:0 0 auto; }
+    #mainTabs .nav-link { white-space:nowrap; }
+    .kanban-board { display:grid; grid-template-columns:minmax(0,1fr); overflow:visible; gap:1rem; }
+    .kanban-col { min-width:0; max-width:none; width:100%; }
+    .kanban-cards { min-height:0; }
+    .af-table { min-width:700px; }
+    #agendaCuerpo { overflow-wrap:anywhere; }
+}
+
+@media (max-width: 575.98px) {
+    .portal-hero-container { padding:1rem; background-attachment:scroll; }
+    .cleanride-login-card { padding:1.5rem; }
+    .card-title-welcome { font-size:1.8rem; }
+    .card-subtitle { font-size:0.9rem; }
+    .cleanride-card-topbar { gap:0.75rem; }
+    .pill-toggle-btn { font-size:0.85rem; gap:0.4rem; }
+    .pill-toggle-wrapper { margin-bottom:1.25rem; }
+    .cleanride-card-footer { gap:0.5rem; }
+    .card-footer-label { font-size:0.7rem; }
+    .cliente-portal-nav .container { gap:0.75rem !important; }
+    .cliente-portal-nav .container > div { min-width:0; flex-wrap:wrap; gap:0.6rem !important; }
+    .cliente-portal-nav .brand-subtitle { max-width:160px; }
+    .plate-badge-peru { min-width:120px; }
+    .ficha-white-card { padding:1.1rem; border-radius:14px; }
+    .ficha-white-card h3 { font-size:1.2rem; }
+    .stepper-steps { display:grid; gap:1rem; }
+    .step-node { display:grid; grid-template-columns:40px minmax(0,1fr); gap:1rem; text-align:left; align-items:center; }
+    .step-node .step-circle { margin:0; }
+    .step-label { margin:0; font-size:0.9rem; }
+    .stepper-track { top:20px; bottom:20px; left:19px; right:auto; width:3px; height:auto; }
+    .stepper-track-fill { display:none; }
+    .ficha-white-card .row.g-2 > .col-4 { width:100%; }
+    .ficha-white-card .row.g-2 > .col-4 .p-2 { display:flex; justify-content:space-between; gap:1rem; }
+    #viewDashboardTaller > .container-fluid { padding-left:1rem !important; padding-right:1rem !important; }
+    #viewDashboardTaller .row.g-3 > .col-12.col-sm-6 { width:50%; }
+    .kpi-card.p-3 { padding:0.85rem !important; }
+    .kpi-card .kpi-icon { display:none; }
+    .kpi-card .text-uppercase { font-size:0.68rem; }
+    .kpi-card h3 { font-size:1.35rem; }
+    .kpi-card small { font-size:0.72rem; }
+    #tab-kanban h4 { font-size:1.1rem; }
+    #tab-kanban > .d-flex > div { min-width:0; flex-wrap:wrap; }
+    #toastContainer { left:1rem; right:1rem; bottom:1rem; }
+    #toastContainer .toast { max-width:100%; }
+    .modal-dialog { margin:0.75rem; }
+    .filter-toolbar { gap:0.65rem; }
+    .filter-toolbar > div { flex-basis:100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}

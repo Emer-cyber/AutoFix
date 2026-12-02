@@ -1,0 +1,795 @@
+{
+  "info": {
+    "name": "AutoFix Pro - Flujo final y seguridad",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ejecutar sobre una base de demostración aislada: crea un cliente, vehículo, cita y orden; consume una unidad del repuesto 1. No ejecutar sobre datos del taller real."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Las operaciones internas requieren sesión",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v1/clientes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Ingreso del administrador",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/autenticacion/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"admin\", \"password\": \"admin123\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const perfil=pm.response.json();pm.test('Rol administrador',()=>pm.expect(perfil.rol).to.eql('ADMIN'));pm.collectionVariables.set('token',perfil.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Perfil sin datos de contraseña",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/autenticacion/perfil"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Sin passwordHash',()=>pm.expect(pm.response.json()).not.to.have.property('passwordHash'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Registro público sin privilegios",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/autenticacion/registro",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"invalido_test\", \"password\": \"prueba123\", \"nombreCompleto\": \"Prueba\", \"email\": \"prueba@example.com\", \"rol\": \"ADMIN\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Solicitud pública con identidad y combustible",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/citas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"placa\": \"{{placa}}\", \"documento\": \"{{documento}}\", \"motivoFalla\": \"Mantenimiento de demostración API\", \"fechaDeseada\": \"{{fecha}}\", \"turnoDeseado\": \"MAÑANA\", \"nombreCliente\": \"Cliente API\", \"telefono\": \"954123890\", \"marca\": \"Toyota\", \"modelo\": \"Corolla\", \"anio\": 2022, \"kilometraje\": 20000, \"combustible\": \"GNV\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const n=Date.now()%100000;",
+              "pm.collectionVariables.set('placa','D'+String(n%100).padStart(2,'0')+'-'+String(n%10000).padStart(4,'0'));",
+              "pm.collectionVariables.set('documento',String(81000000+n));",
+              "const fecha=new Date();fecha.setDate(fecha.getDate()+2);pm.collectionVariables.set('fecha',fecha.toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const cita=pm.response.json();pm.test('Referencia persistente',()=>pm.expect(cita.codigoTicket).to.match(/^CITA-.*-N\\d+$/));pm.collectionVariables.set('citaId',cita.id);pm.collectionVariables.set('vehiculoId',cita.vehiculoId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - El combustible se conserva",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/vehiculos/{{vehiculoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Combustible GNV',()=>pm.expect(pm.response.json().combustible).to.eql('GNV'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Confirmación de cita",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/citas/{{citaId}}/confirmar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fecha\": \"{{fecha}}\", \"horaConfirmada\": \"10:30\", \"mensajeRespuesta\": \"Atención confirmada\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Cita confirmada',()=>pm.expect(pm.response.json().estado).to.eql('CONFIRMADA'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Recepción y apertura de orden",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/citas/{{citaId}}/atender"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const orden=pm.response.json();pm.collectionVariables.set('ordenId',orden.id);pm.collectionVariables.set('codigoOT',orden.codigoOT);pm.test('Orden en recepción',()=>pm.expect(orden.estado).to.eql('RECEPCION'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Recepción idempotente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/citas/{{citaId}}/atender"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Misma orden',()=>pm.expect(String(pm.response.json().id)).to.eql(String(pm.collectionVariables.get('ordenId'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09a - Stock antes del intento sin técnico",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/repuestos/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('stockSinTecnico',pm.response.json().stock);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09b - Servicio sin técnico se rechaza",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ordenes-trabajo/{{ordenId}}/servicios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"descripcion\": \"Servicio sin asignación\", \"costo\": 20}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "pm.test('Debe asignar un técnico',()=>pm.expect(pm.response.json().mensaje).to.include('Debe asignar un técnico'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09c - Repuesto sin técnico se rechaza",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ordenes-trabajo/{{ordenId}}/repuestos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"repuestoId\": 1, \"cantidad\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "pm.test('Debe asignar un técnico',()=>pm.expect(pm.response.json().mensaje).to.include('Debe asignar un técnico'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09d - Orden sin técnico conserva su estado y total",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ordenes-trabajo/{{ordenId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const ot=pm.response.json();pm.test('Sigue en recepción',()=>pm.expect(ot.estado).to.eql('RECEPCION'));",
+              "pm.test('Sin cargos ni consumos',()=>{pm.expect(ot.costoTotal).to.eql(0);pm.expect(ot.servicios).to.have.lengthOf(0);pm.expect(ot.repuestosUsados).to.have.lengthOf(0);});",
+              "pm.test('Sin técnico asignado',()=>pm.expect(ot.mecanicoId).to.eql(null));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09e - Intento rechazado conserva el stock",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/repuestos/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Stock sin modificaciones',()=>pm.expect(pm.response.json().stock).to.eql(Number(pm.collectionVariables.get('stockSinTecnico'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Asignación de técnico",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ordenes-trabajo/{{ordenId}}/asignar-mecanico",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"mecanicoId\": 1, \"diagnosticoInicial\": \"Cambio de filtro y revisión general\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Mano de obra",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ordenes-trabajo/{{ordenId}}/servicios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"descripcion\": \"Revisión y cambio de filtro\", \"costo\": 50}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Saldo antes del consumo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/repuestos/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('stockAnterior',pm.response.json().stock);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Consumo de almacén",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ordenes-trabajo/{{ordenId}}/repuestos",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"repuestoId\": 1, \"cantidad\": 1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Descuento exacto de inventario",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/repuestos/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Una unidad descontada',()=>pm.expect(pm.response.json().stock).to.eql(Number(pm.collectionVariables.get('stockAnterior'))-1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Movimiento vinculado con la orden",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/repuestos/1/movimientos"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Consumo auditado',()=>pm.expect(pm.response.json().some(m=>m.tipo==='CONSUMO_OT'&&String(m.ordenTrabajoId)===String(pm.collectionVariables.get('ordenId'))&&m.usuario==='admin')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Finalización",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ordenes-trabajo/{{ordenId}}/liquidar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"diagnosticoFinal\": \"Servicio terminado y verificado\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Total de mano de obra y repuesto',()=>pm.expect(pm.response.json().costoTotal).to.eql(95));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Orden finalizada rechaza nuevos cargos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ordenes-trabajo/{{ordenId}}/servicios",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"descripcion\": \"Cargo tardío\", \"costo\": 10}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 - Entrega al cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ordenes-trabajo/{{ordenId}}/entregar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Entrega con fecha',()=>{pm.expect(pm.response.json().estado).to.eql('ENTREGADO');pm.expect(pm.response.json().fechaSalida).to.be.a('string');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 - Historial privado del cliente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/portal/seguimiento",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"placa\": \"{{placa}}\", \"documento\": \"{{documento}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Historial incluye la entrega',()=>pm.expect(pm.response.json().ordenes.some(o=>String(o.id)===String(pm.collectionVariables.get('ordenId'))&&o.estado==='ENTREGADO')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 - Documento incorrecto no obtiene historial",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/portal/seguimiento",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"placa\": \"{{placa}}\", \"documento\": \"00000000\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

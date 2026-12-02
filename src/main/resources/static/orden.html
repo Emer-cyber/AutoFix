@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orden de trabajo · AutoFix Pro</title>
+<link rel="stylesheet" href="/vendor/fonts.css"><link rel="stylesheet" href="/vendor/bootstrap.min.css"><link rel="stylesheet" href="/css/orden.css"></head>
+<body><main class="documento"><div class="print-toolbar"><a href="/" class="btn btn-outline-secondary">Volver al taller</a><button id="imprimir" class="btn btn-dark" disabled>Imprimir / guardar PDF</button></div>
+<div id="estado" role="status">Cargando orden de trabajo…</div><article id="documentoOrden" hidden>
+<header class="document-header"><div><img src="/img/autofix-logo.svg" alt="" width="48" height="48"><h1>AutoFix Pro</h1><p>Orden de trabajo y detalle de servicios</p></div><div><h2 id="codigo"></h2><p id="estadoOrden"></p></div></header>
+<section class="document-grid"><div><h3>Cliente</h3><p id="cliente"></p><p id="contacto"></p></div><div><h3>Vehículo</h3><p id="vehiculo"></p><p id="kilometraje"></p></div><div><h3>Atención</h3><p id="fechas"></p><p id="tecnico"></p></div></section>
+<section><h3>Motivo y diagnóstico</h3><p id="motivo"></p><p id="diagnostico"></p></section>
+<section><h3>Servicios y repuestos</h3><div class="table-responsive"><table class="table"><thead><tr><th>Descripción</th><th class="text-end">Cantidad</th><th class="text-end">Importe</th></tr></thead><tbody id="detalle"></tbody></table></div><dl class="totales"><dt>Mano de obra</dt><dd id="manoObra"></dd><dt>Repuestos</dt><dd id="repuestos"></dd><dt>Total de la orden</dt><dd id="total" class="fw-bold"></dd></dl></section>
+<section class="firmas"><div>Responsable del taller</div><div>Conformidad del cliente</div></section><footer>Resumen de los trabajos y materiales registrados en la orden. Conserve este documento para consultar su historial.</footer>
+</article></main><script defer src="/js/etiquetas.js"></script><script defer src="/js/orden.js"></script></body></html>

@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.futbolscout</groupId>
-    <artifactId>futbolscout</artifactId>
+    <groupId>com.autofixpro</groupId>
+    <artifactId>autofixpro</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>futbolscout</name>
-    <description>Plataforma de Gestion de Torneos y Captacion de Talentos (FutbolScout)</description>
+    <name>autofixpro</name>
+    <description>AutoFix Pro - Sistema de Gestion de Taller Mecanico y Ordenes de Trabajo</description>
 
     <properties>
         <java.version>21</java.version>

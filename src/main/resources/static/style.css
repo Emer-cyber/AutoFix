@@ -130,7 +130,7 @@ body {
     flex: 1;
 }
 
-.step-circle {
+.step-item .step-circle {
     width: 44px;
     height: 44px;
     border-radius: 50%;
@@ -1051,3 +1051,24 @@ body {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
+
+/* Presentación extraída del HTML. */
+.accent-lilac { background-color: #e9d5ff; }
+.border-medium { border-width: 2px; }
+.password-icon { cursor: pointer; font-size: 1.05rem; transition: color 0.2s; }
+.text-caption { font-size: 0.72rem; }
+.text-note { font-size: 0.75rem; }
+.text-detail { font-size: 0.78rem; }
+.brand-subtitle { font-size: 0.7rem; letter-spacing: 0.5px; }
+.logo-client { height: 38px; width: 38px; }
+.control-pill { height: 44px; box-sizing: border-box; border-width: 2px; }
+.notification-list-client { max-height: 320px; overflow-y: auto; }
+.search-compact { max-width: 250px; }
+.dialog-compact { max-width: 450px; }
+.password-toggle { outline: none; box-shadow: none; }
+.plate-separator { user-select: none; }
+.column-action { width: 110px; }
+.column-short { width: 120px; }
+.plate-input-part { width: 44%; letter-spacing: 2px; }
+.column-description { width: 60%; }
+.column-number { width: 80px; }

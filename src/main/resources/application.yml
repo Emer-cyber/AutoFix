@@ -5,19 +5,19 @@ server:
 
 spring:
   application:
-    name: futbolscout
+    name: autofixpro
 
   datasource:
-    # Modo Archivo Persistente: guarda los datos en disco en ./data/futbolscoutdb.mv.db
+    # Modo Archivo Persistente: guarda los datos en disco en ./data/autofixprodb.mv.db
     # Los datos NUNCA se borran al reiniciar o apagar la PC
-    url: jdbc:h2:file:./data/futbolscoutdb;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:file:./data/autofixprodb;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
     username: sa
     password: 
 
   h2:
     console:
-      enabled: true
+      enabled: false
       path: /h2-console
       settings:
         web-allow-others: true
@@ -25,7 +25,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -34,7 +34,7 @@ spring:
 # Configuracion de Seguridad y Tokens JWT
 seguridad:
   jwt:
-    clave-secreta: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+    clave-secreta: ${AUTOFIX_JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
     expiracion-ms: 86400000
 
 # Configuracion de Documentacion OpenAPI / Swagger UI
@@ -54,7 +54,7 @@ spring:
       on-profile: postgres
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/futbolscout_db
+    url: jdbc:postgresql://localhost:5432/autofixpro_db
     username: postgres
     password: postgrespassword
     driver-class-name: org.postgresql.Driver

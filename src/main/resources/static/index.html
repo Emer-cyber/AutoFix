@@ -5,14 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoFix Pro - Sistema Integral de Taller Mecánico & Órdenes de Trabajo</title>
     <link rel="icon" type="image/svg+xml" href="/img/autofix-logo.svg">
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <!-- Bootstrap 5.3 & FontAwesome -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/vendor/fonts.css">
+    <link rel="stylesheet" href="/vendor/bootstrap.min.css">
+    <link rel="stylesheet" href="/vendor/fontawesome.min.css">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/css/responsive.css">
+    <link rel="stylesheet" href="/css/tablero.css">
 </head>
 <body>
 
@@ -54,11 +52,12 @@
                     <form onsubmit="ejecutarConsultaPlaca(event)">
                         <div class="cleanride-input-group d-flex align-items-center justify-content-between">
                             <i class="fa-solid fa-car-side cleanride-input-icon me-1"></i>
-                            <input type="text" id="inputPlacaSerie" class="cleanride-input-field cleanride-input-placa text-center" style="width: 44%; letter-spacing: 2px;" placeholder="V7A" maxlength="3" oninput="onPlacaSerieInput(event)" onpaste="onPlacaPaste(event)" autocomplete="off" required>
-                            <span class="text-secondary fw-bold fs-4 px-1" style="user-select: none;">-</span>
-                            <input type="text" id="inputPlacaNumero" class="cleanride-input-field cleanride-input-placa text-center" style="width: 44%; letter-spacing: 2px;" placeholder="456" maxlength="4" oninput="onPlacaNumeroInput(event)" onkeydown="onPlacaNumeroKeyDown(event)" autocomplete="off" required>
+                            <input type="text" id="inputPlacaSerie" aria-label="Serie de la placa" class="plate-input-part cleanride-input-field cleanride-input-placa text-center" placeholder="V7A" maxlength="3" oninput="onPlacaSerieInput(event)" onpaste="onPlacaPaste(event)" autocomplete="off" required>
+                            <span class="plate-separator text-secondary fw-bold fs-4 px-1">-</span>
+                            <input type="text" id="inputPlacaNumero" aria-label="Número de la placa" class="plate-input-part cleanride-input-field cleanride-input-placa text-center" placeholder="456" maxlength="4" oninput="onPlacaNumeroInput(event)" onkeydown="onPlacaNumeroKeyDown(event)" autocomplete="off" required>
                         </div>
 
+                        <div class="mb-3"><label for="inputDocumentoCliente" class="form-label small fw-semibold">DNI o RUC del titular</label><input id="inputDocumentoCliente" class="form-control" inputmode="numeric" pattern="[0-9]{8}|[0-9]{11}" maxlength="11" autocomplete="off" required aria-describedby="documentoAyuda"><small id="documentoAyuda" class="text-muted">Verificamos el acceso a tu historial.</small></div>
                         <div class="d-flex align-items-center justify-content-between mb-3">
                             <button type="button" class="btn btn-link p-0 small text-danger text-decoration-none fw-semibold" onclick="probarPlacaDemo('V7A-456')">
                                 <i class="fa-solid fa-bolt me-1"></i> Probar con placa demo: V7A-456
@@ -69,7 +68,7 @@
                             Consultar Estado <i class="fa-solid fa-arrow-right"></i>
                         </button>
 
-                        <button type="button" class="btn btn-outline-danger w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center shadow-sm" onclick="abrirModalAgendarCitaDesdePortal()" style="border-width: 2px;">
+                        <button type="button" class="border-medium btn btn-outline-danger w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center shadow-sm" onclick="abrirModalAgendarCitaDesdePortal()">
                             <i class="fa-regular fa-calendar-check me-2 fs-6"></i> Agendar Cita
                         </button>
                     </form>
@@ -80,14 +79,14 @@
                     <form onsubmit="ejecutarLoginPortal(event)">
                         <div class="cleanride-input-group">
                             <i class="fa-solid fa-user cleanride-input-icon"></i>
-                            <input type="text" id="portalLoginUsername" class="cleanride-input-field" placeholder="Usuario (admin, mecanico, cajero)" required>
+                            <input type="text" id="portalLoginUsername" autocomplete="username" aria-label="Usuario del taller" class="cleanride-input-field" placeholder="Usuario (admin, mecanico, cajero)" required>
                         </div>
 
                         <div class="cleanride-input-group">
                             <i class="fa-solid fa-lock cleanride-input-icon"></i>
-                            <input type="password" id="portalLoginPassword" class="cleanride-input-field" placeholder="Contraseña" required>
-                            <button type="button" class="btn p-0 border-0 bg-transparent" id="btnTogglePassword" onclick="togglePasswordVisibility()" title="Mostrar u ocultar contraseña" style="outline: none; box-shadow: none;">
-                                <i class="fa-solid fa-eye-slash text-secondary" id="iconTogglePassword" style="cursor: pointer; font-size: 1.05rem; transition: color 0.2s;"></i>
+                            <input type="password" id="portalLoginPassword" autocomplete="current-password" aria-label="Contraseña del taller" class="cleanride-input-field" placeholder="Contraseña" required>
+                            <button type="button" class="password-toggle btn p-0 border-0 bg-transparent" id="btnTogglePassword" onclick="togglePasswordVisibility()" title="Mostrar u ocultar contraseña">
+                                <i class="password-icon fa-solid fa-eye-slash text-secondary" id="iconTogglePassword"></i>
                             </button>
                         </div>
 
@@ -155,10 +154,10 @@
                         <i class="fa-solid fa-arrow-left me-1"></i> Buscar otra placa
                     </button>
                     <div class="d-flex align-items-center gap-2">
-                        <img src="/img/autofix-logo.svg" alt="AutoFix Pro" style="height: 38px; width: 38px;">
+                        <img src="/img/autofix-logo.svg" alt="AutoFix Pro" class="logo-client">
                         <div>
                             <span class="fs-5 fw-bold text-white">AutoFix <span class="text-danger">Pro</span></span>
-                            <span class="d-block text-secondary small" style="font-size: 0.7rem; letter-spacing: 0.5px;">PORTAL DE SEGUIMIENTO &amp; HISTORIAL CLÍNICO</span>
+                            <span class="brand-subtitle d-block text-secondary small">PORTAL DE SEGUIMIENTO &amp; HISTORIAL CLÍNICO</span>
                         </div>
                     </div>
                 </div>
@@ -177,7 +176,7 @@
                                 <span class="fw-bold text-dark small"><i class="fa-solid fa-bell text-danger me-1"></i> Notificaciones de Cita</span>
                                 <span class="badge bg-secondary rounded-pill" id="conteoNotifCliente">0</span>
                             </div>
-                            <div class="p-2" id="listaNotifCliente" style="max-height: 320px; overflow-y: auto;">
+                            <div class="notification-list-client p-2" id="listaNotifCliente">
                                 <!-- Se inyectan notificaciones dinámicamente -->
                             </div>
                         </div>
@@ -185,7 +184,7 @@
 
                     <div class="text-end d-none d-md-block">
                         <span class="text-light small d-block">Hoja de Vida Vehicular</span>
-                        <span class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>Conexión Segura</span>
+                        <span class="text-success small fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>Acceso verificado</span>
                     </div>
                     <div class="plate-badge-peru">
                         <div class="plate-top"><span class="flag"></span> PERÚ</div>
@@ -220,19 +219,19 @@
                         <div class="row g-2 text-center">
                             <div class="col-4">
                                 <div class="p-2 bg-light rounded-3 border">
-                                    <span class="d-block text-muted small" style="font-size: 0.72rem;">Año</span>
+                                    <span class="text-caption d-block text-muted small">Año</span>
                                     <strong class="text-dark" id="fichaVehiculoAnio">2021</strong>
                                 </div>
                             </div>
                             <div class="col-4">
                                 <div class="p-2 bg-light rounded-3 border">
-                                    <span class="d-block text-muted small" style="font-size: 0.72rem;">Kilometraje</span>
+                                    <span class="text-caption d-block text-muted small">Kilometraje</span>
                                     <strong class="text-dark" id="fichaVehiculoKm">70,000 km</strong>
                                 </div>
                             </div>
                             <div class="col-4">
                                 <div class="p-2 bg-light rounded-3 border">
-                                    <span class="d-block text-muted small" style="font-size: 0.72rem;">Combustible</span>
+                                    <span class="text-caption d-block text-muted small">Combustible</span>
                                     <strong class="text-dark" id="fichaVehiculoCombustible">Diesel D2</strong>
                                 </div>
                             </div>
@@ -248,10 +247,10 @@
                         <i class="fa-solid fa-wrench me-2"></i> Estado de la Reparación
                     </button>
                     <button type="button" class="btn-tab-cliente" id="tabClienteBtnHistorial" onclick="cambiarSubTabCliente('historial')">
-                        <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial Clínico Vehicular
+                        <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial del vehículo
                     </button>
                     <!-- Botón Agendar Cita: Se muestra SOLO si el vehículo NO tiene reparación activa en curso -->
-                    <button type="button" class="btn btn-outline-danger rounded-pill px-3 fw-bold d-none align-items-center shadow-sm" id="btnAgendarCitaFicha" onclick="abrirModalAgendarCitaDesdeFicha()" style="height: 44px; box-sizing: border-box; border-width: 2px;">
+                    <button type="button" class="control-pill btn btn-outline-danger rounded-pill px-3 fw-bold d-none align-items-center shadow-sm" id="btnAgendarCitaFicha" onclick="abrirModalAgendarCitaDesdeFicha()">
                         <i class="fa-regular fa-calendar-check me-2"></i> Agendar Cita
                     </button>
                 </div>
@@ -259,12 +258,12 @@
                 <!-- Filtros de fecha compactos acomodados a la derecha con altura y estilo idénticos a las pestañas -->
                 <div id="toolbarFiltrosFechas" class="toolbar-filtros-cliente d-none">
                     <div class="d-flex align-items-center gap-1">
-                        <span class="text-secondary fw-bold" style="font-size: 0.78rem;">Desde:</span>
-                        <input type="date" id="filtroHistorialDesde" class="compact-date-input" onchange="filtrarHistorialCliente()">
+                        <span class="text-detail text-secondary fw-bold">Desde:</span>
+                        <input type="date" id="filtroHistorialDesde" aria-label="Fecha inicial del historial" class="compact-date-input" onchange="filtrarHistorialCliente()">
                     </div>
                     <div class="d-flex align-items-center gap-1">
-                        <span class="text-secondary fw-bold" style="font-size: 0.78rem;">Hasta:</span>
-                        <input type="date" id="filtroHistorialHasta" class="compact-date-input" onchange="filtrarHistorialCliente()">
+                        <span class="text-detail text-secondary fw-bold">Hasta:</span>
+                        <input type="date" id="filtroHistorialHasta" aria-label="Fecha final del historial" class="compact-date-input" onchange="filtrarHistorialCliente()">
                     </div>
                     <button type="button" class="btn-filtro-accion btn-filtro-filtrar" onclick="filtrarHistorialCliente()" title="Filtrar reparaciones por fechas">
                         <i class="fa-solid fa-filter"></i> Filtrar
@@ -296,7 +295,7 @@
                 <!-- Stepper Horizontal de 5 Etapas Ampliado -->
                 <div class="stepper-progress-box my-4 px-md-3">
                     <div class="stepper-track">
-                        <div class="stepper-track-fill" id="fichaStepperTrackFill" style="width: 60%;"></div>
+                        <div class="column-description stepper-track-fill" id="fichaStepperTrackFill"></div>
                     </div>
                     <div class="stepper-steps">
                         <div class="step-node" id="fichaStep1">
@@ -393,65 +392,16 @@
     <div id="viewDashboardTaller" class="d-none">
 
         <!-- Navbar Principal -->
-        <nav class="navbar navbar-expand-lg navbar-dark af-navbar sticky-top py-2 shadow-sm">
-        <div class="container-fluid px-4">
-            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold py-0" href="#">
-                <img src="/img/autofix-logo.svg" alt="AutoFix Pro Logo" style="height: 44px; width: 44px;" class="af-logo-glow">
-                <div>
-                    <span class="fs-4 fw-bold text-white tracking-wide">AutoFix <span class="text-info">Pro</span></span>
-                    <span class="d-block text-secondary small" style="font-size: 0.72rem; letter-spacing: 1px;">SISTEMA DE GESTIÓN DE TALLER &amp; OT</span>
-                </div>
-            </a>
-
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-dark border border-secondary text-light px-2 py-1 small d-none d-lg-inline-block">
-                    <i class="fa-solid fa-graduation-cap text-warning me-1"></i> Tecsup Arequipa - Semestre 4
-                </span>
-                
-                <a href="/swagger-ui/index.html" target="_blank" class="btn btn-sm btn-outline-info d-flex align-items-center gap-1">
-                    <i class="fa-solid fa-code"></i> <span class="d-none d-sm-inline">Swagger OpenAPI</span>
-                </a>
-
-                <div id="authStatusBox" class="d-flex align-items-center gap-2 ms-1 border-start ps-2 border-secondary">
-                    <span id="userBadge" class="badge bg-secondary">Invitado</span>
-                    <span id="userName" class="text-white small fw-semibold d-none d-xl-inline">Sin sesión</span>
-                    <button id="btnLogin" class="btn btn-sm btn-warning fw-semibold" onclick="abrirModalLogin()">
-                        <i class="fa-solid fa-right-to-bracket me-1"></i> Iniciar Sesión
-                    </button>
-                    <button id="btnLogout" class="btn btn-sm btn-outline-danger d-none" onclick="cerrarSesion()">
-                        <i class="fa-solid fa-right-from-bracket me-1"></i> Cerrar Sesión
-                    </button>
-                    <button class="btn btn-sm btn-outline-secondary text-white" onclick="volverAlPortal()" title="Volver al Portal de Clientes y Acceso">
-                        <i class="fa-solid fa-house-chimney me-1"></i> Portal
-                    </button>
-                </div>
-
-                <!-- Campanita de Solicitudes de Citas para Trabajadores -->
-                <div class="position-relative ms-1">
-                    <button type="button" class="btn btn-sm btn-outline-light rounded-circle p-2 position-relative" id="btnCampanaTrabajador" onclick="toggleCampanaTrabajador(event)" title="Solicitudes de citas de clientes">
-                        <i class="fa-solid fa-bell fs-6"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="badgeCampanaTrabajador" style="font-size: 0.65rem;">
-                            0
-                        </span>
-                    </button>
-                    <!-- Ventana Flotante Desplegable de Citas Trabajador -->
-                    <div class="notif-dropdown-menu d-none" id="menuNotifTrabajador">
-                        <div class="p-3 border-bottom d-flex align-items-center justify-content-between bg-light">
-                            <span class="fw-bold text-dark small"><i class="fa-solid fa-calendar-check text-primary me-1"></i> Solicitudes de Citas</span>
-                            <span class="badge bg-danger rounded-pill px-2" id="conteoNotifTrabajador">0 pendientes</span>
-                        </div>
-                        <div class="p-2" id="listaNotifTrabajador" style="max-height: 380px; overflow-y: auto;">
-                            <!-- Se inyectan solicitudes dinámicamente con [Aceptar] y [Rechazar] -->
-                        </div>
-                    </div>
-                </div>
-
-                <button class="btn btn-sm btn-primary fw-semibold d-flex align-items-center gap-1 shadow-sm ms-2" onclick="abrirModalNuevaOT()">
-                    <i class="fa-solid fa-plus-circle"></i> Nueva Orden de Trabajo
-                </button>
-            </div>
-        </div>
-    </nav>
+        <nav class="navbar navbar-expand-lg navbar-dark af-navbar sticky-top shadow-sm" aria-label="Navegación del taller"><div class="container-fluid af-navbar-inner">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#" aria-label="AutoFix Pro, inicio"><img src="/img/autofix-logo.svg" alt="" class="brand-logo"><span class="fw-bold text-white">AutoFix <span class="brand-accent">Pro</span><small class="brand-subtitle d-block">Gestión del taller</small></span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTools" aria-controls="navbarTools" aria-expanded="false" aria-label="Abrir menú del taller"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarTools"><div class="af-navbar-actions">
+                <div id="authStatusBox" class="d-flex align-items-center gap-2"><span id="userBadge" class="badge bg-secondary">Invitado</span><span id="userName" class="visually-hidden">Sin sesión</span><button id="btnLogin" class="btn btn-sm btn-light" onclick="abrirModalLogin()">Iniciar sesión</button><button id="btnLogout" class="btn btn-sm btn-outline-light d-none" onclick="cerrarSesion()">Cerrar sesión</button></div>
+                <button class="btn btn-sm btn-outline-light" onclick="volverAlPortal()"><i class="fa-solid fa-house me-1"></i> Portal</button>
+                <div class="position-relative"><button type="button" class="btn btn-sm btn-outline-light position-relative" id="btnCampanaTrabajador" onclick="toggleCampanaTrabajador(event)" aria-label="Solicitudes de citas"><i class="fa-solid fa-bell"></i><span id="badgeCampanaTrabajador" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span></button><div class="notif-dropdown-menu d-none" id="menuNotifTrabajador"><div class="p-3 border-bottom d-flex justify-content-between"><strong>Solicitudes de citas</strong><span id="conteoNotifTrabajador" class="small">0 pendientes</span></div><div id="listaNotifTrabajador" class="notification-list"></div></div></div>
+                <button class="btn btn-primary fw-semibold" onclick="abrirModalNuevaOT()"><i class="fa-solid fa-plus me-1"></i> Nueva orden</button>
+            </div></div>
+        </div></nav>
 
     <!-- Contenedor Principal -->
     <div class="container-fluid py-4 px-4">
@@ -507,9 +457,9 @@
                 <div class="card kpi-card kpi-rose p-3 bg-white">
                     <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <span class="text-muted small fw-bold text-uppercase">Facturación en Curso</span>
+                            <span class="text-muted small fw-bold text-uppercase">Trabajos en curso</span>
                             <h3 class="fw-bold mb-0 text-dark" id="kpiFacturacionTotal">S/ 0.00</h3>
-                            <small class="text-muted" id="kpiLiquidadoSub">Mano de obra + repuestos</small>
+                            <small class="text-muted" id="kpiLiquidadoSub">Valor de órdenes activas</small>
                         </div>
                         <div class="kpi-icon bg-danger-subtle text-danger">
                             <i class="fa-solid fa-receipt"></i>
@@ -523,59 +473,61 @@
         <ul class="nav nav-pills nav-pills-af bg-white p-2 rounded-3 shadow-sm mb-4 border" id="mainTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="tab-kanban-btn" data-bs-toggle="pill" data-bs-target="#tab-kanban" type="button" role="tab">
-                    <i class="fa-solid fa-table-columns me-2"></i> 1. Tablero Kanban de Órdenes (OT)
+                    <i class="fa-solid fa-table-columns me-2"></i> Órdenes de trabajo
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="tab-repuestos-btn" data-bs-toggle="pill" data-bs-target="#tab-repuestos" type="button" role="tab" onclick="cargarRepuestos()">
-                    <i class="fa-solid fa-boxes-stacked me-2"></i> 2. Almacén &amp; Repuestos
+                    <i class="fa-solid fa-boxes-stacked me-2"></i> Almacén &amp; Repuestos
                     <span id="badgeAlertasNav" class="badge bg-danger ms-1 d-none">0</span>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="tab-vehiculos-btn" data-bs-toggle="pill" data-bs-target="#tab-vehiculos" type="button" role="tab" onclick="cargarVehiculosYClientes()">
-                    <i class="fa-solid fa-truck-pickup me-2"></i> 3. Clientes &amp; Vehículos
+                    <i class="fa-solid fa-truck-pickup me-2"></i> Clientes &amp; Vehículos
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="tab-mecanicos-btn" data-bs-toggle="pill" data-bs-target="#tab-mecanicos" type="button" role="tab" onclick="cargarMecanicos()">
-                    <i class="fa-solid fa-user-gear me-2"></i> 4. Personal Técnico
+                    <i class="fa-solid fa-user-gear me-2"></i> Personal Técnico
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="tab-historial-btn" data-bs-toggle="pill" data-bs-target="#tab-historial" type="button" role="tab">
-                    <i class="fa-solid fa-clock-rotate-left me-2"></i> 5. Historial Clínico por Placa
+                    <i class="fa-solid fa-clock-rotate-left me-2"></i> Historial por placa
                 </button>
             </li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-agenda-btn" data-bs-toggle="pill" data-bs-target="#tab-agenda" type="button" role="tab" aria-controls="tab-agenda" onclick="cargarAgenda()"><i class="fa-regular fa-calendar me-2"></i> Agenda de citas</button></li>
         </ul>
 
         <!-- Contenido de las Pestañas -->
         <div class="tab-content" id="mainTabsContent">
+            <section class="tab-pane fade" id="tab-agenda" role="tabpanel" aria-labelledby="tab-agenda-btn">
+                <div class="section-heading"><div><h2 class="h4 fw-bold">Agenda de atención</h2><p class="text-muted mb-0">Confirma solicitudes y recibe cada vehículo desde su cita.</p></div><span id="agendaCantidad" class="badge bg-light text-dark border">0 citas</span></div>
+                <div class="filter-toolbar my-3"><div><label for="agendaFecha" class="form-label small">Fecha solicitada</label><input id="agendaFecha" type="date" class="form-control" onchange="renderizarAgenda()"></div><div><label for="agendaEstado" class="form-label small">Estado</label><select id="agendaEstado" class="form-select" onchange="renderizarAgenda()"><option value="">Todos los estados</option><option value="PENDIENTE">Pendiente</option><option value="CONFIRMADA">Confirmada</option><option value="ATENDIDA">Atendida</option><option value="RECHAZADA">Rechazada</option></select></div><button class="btn btn-outline-secondary align-self-end" onclick="cargarAgenda()">Actualizar agenda</button></div>
+                <div class="table-responsive panel-table"><table class="table af-table align-middle mb-0"><thead><tr><th scope="col">Cita y fecha</th><th scope="col">Vehículo</th><th scope="col">Titular</th><th scope="col">Motivo</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead><tbody id="agendaCuerpo"></tbody></table></div>
+            </section>
+
 
             <!-- ==========================================
                  TAB 1: TABLERO KANBAN DE ÓRDENES DE TRABAJO
                  ========================================== -->
             <div class="tab-pane fade show active" id="tab-kanban" role="tabpanel">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-clipboard-list text-primary me-2"></i>Flujo Operativo de Órdenes de Trabajo</h4>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="totalOtsBadge">Cargando...</span>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <input type="text" id="filtroPlacaKanban" class="form-control form-control-sm" placeholder="🔍 Filtrar por placa o cliente..." onkeyup="filtrarKanban()" style="max-width: 250px;">
-                        <button class="btn btn-sm btn-outline-secondary" onclick="cargarKanbanOTs()" title="Actualizar tablero">
-                            <i class="fa-solid fa-rotate"></i>
-                        </button>
-                    </div>
+                <header class="orders-heading">
+                    <div><h2>Órdenes de trabajo</h2><p>Del ingreso del vehículo a su entrega, en un solo tablero.</p></div>
+                    <span id="totalOtsBadge" class="orders-count" role="status" aria-live="polite">Cargando órdenes…</span>
+                </header>
+                <div class="orders-toolbar">
+                    <div class="orders-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="filtroPlacaKanban" aria-label="Buscar por placa, cliente o número de orden" placeholder="Buscar placa, cliente u orden…" oninput="filtrarKanban()"></div>
+                    <div class="orders-stage"><label for="kanbanFiltroEstado">Etapa</label><select id="kanbanFiltroEstado" class="form-select" onchange="filtrarKanban()"><option value="">Todas las etapas</option><option value="RECEPCION">Recepción</option><option value="DIAGNOSTICO">Diagnóstico</option><option value="EN_REPARACION">Reparación y calidad</option><option value="FINALIZADO">Listo para entrega</option><option value="ENTREGADO">Entregado</option></select></div>
+                    <button type="button" class="btn orders-refresh" onclick="cargarKanbanOTs()" aria-label="Actualizar tablero"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>Actualizar</span></button>
                 </div>
-
                 <!-- Tablero Kanban Horizontal -->
-                <div class="kanban-board">
+                <div class="kanban-board" id="tableroOrdenes">
                     <!-- Columna 1: RECEPCION -->
                     <div class="kanban-col kanban-col-recepcion">
                         <div class="kanban-header">
-                            <span><i class="fa-solid fa-clipboard-check me-2"></i>1. Recepción</span>
+                            <span><i class="fa-solid fa-clipboard-check me-2"></i>Recepción</span>
                             <span class="badge bg-info text-dark rounded-pill" id="countColRecepcion">0</span>
                         </div>
                         <div class="kanban-cards" id="cardsRecepcion">
@@ -586,7 +538,7 @@
                     <!-- Columna 2: DIAGNOSTICO -->
                     <div class="kanban-col kanban-col-diagnostico">
                         <div class="kanban-header">
-                            <span><i class="fa-solid fa-magnifying-glass-chart me-2"></i>2. Diagnóstico</span>
+                            <span><i class="fa-solid fa-magnifying-glass-chart me-2"></i>Diagnóstico</span>
                             <span class="badge bg-warning text-dark rounded-pill" id="countColDiagnostico">0</span>
                         </div>
                         <div class="kanban-cards" id="cardsDiagnostico">
@@ -597,7 +549,7 @@
                     <!-- Columna 3: EN_REPARACION -->
                     <div class="kanban-col kanban-col-reparacion">
                         <div class="kanban-header">
-                            <span><i class="fa-solid fa-screwdriver-wrench me-2"></i>3. En Reparación</span>
+                            <span><i class="fa-solid fa-screwdriver-wrench me-2"></i>En Reparación</span>
                             <span class="badge bg-success rounded-pill" id="countColReparacion">0</span>
                         </div>
                         <div class="kanban-cards" id="cardsReparacion">
@@ -608,8 +560,8 @@
                     <!-- Columna 4: FINALIZADO -->
                     <div class="kanban-col kanban-col-finalizado">
                         <div class="kanban-header">
-                            <span><i class="fa-solid fa-flag-checkered me-2"></i>4. Finalizado / Facturar</span>
-                            <span class="badge bg-purple text-dark rounded-pill" id="countColFinalizado" style="background-color: #e9d5ff;">0</span>
+                            <span><i class="fa-solid fa-flag-checkered me-2"></i>Listo para entrega</span>
+                            <span class="accent-lilac badge bg-purple text-dark rounded-pill" id="countColFinalizado">0</span>
                         </div>
                         <div class="kanban-cards" id="cardsFinalizado">
                             <!-- Inyectado dinámicamente -->
@@ -619,7 +571,7 @@
                     <!-- Columna 5: ENTREGADO -->
                     <div class="kanban-col kanban-col-entregado">
                         <div class="kanban-header">
-                            <span><i class="fa-solid fa-circle-check me-2"></i>5. Entregado</span>
+                            <span><i class="fa-solid fa-circle-check me-2"></i>Entregado</span>
                             <span class="badge bg-secondary rounded-pill" id="countColEntregado">0</span>
                         </div>
                         <div class="kanban-cards" id="cardsEntregado">
@@ -652,10 +604,10 @@
                     <!-- Barra de filtros -->
                     <div class="row g-2 mb-3">
                         <div class="col-12 col-md-4">
-                            <input type="text" id="busquedaRepuesto" class="form-control form-control-sm" placeholder="🔍 Buscar por nombre o código OEM..." onkeyup="filtrarTablaRepuestos()">
+                            <input type="text" id="busquedaRepuesto" aria-label="Buscar repuesto por nombre o código" class="form-control form-control-sm" placeholder="🔍 Buscar por nombre o código OEM..." onkeyup="filtrarTablaRepuestos()">
                         </div>
                         <div class="col-12 col-md-4">
-                            <select id="filtroCategoriaRepuesto" class="form-select form-select-sm" onchange="filtrarTablaRepuestos()">
+                            <select id="filtroCategoriaRepuesto" aria-label="Categoría del repuesto" class="form-select form-select-sm" onchange="filtrarTablaRepuestos()">
                                 <option value="">Todas las Categorías</option>
                                 <option value="LUBRICANTES_FLUIDOS">Lubricantes &amp; Fluidos</option>
                                 <option value="FILTROS">Filtros</option>
@@ -677,15 +629,15 @@
                         <table class="table af-table align-middle table-hover mb-0">
                             <thead>
                                 <tr>
-                                    <th>Cód. OEM</th>
-                                    <th>Descripción / Repuesto</th>
-                                    <th>Categoría</th>
-                                    <th>Marca</th>
-                                    <th class="text-center">Stock Actual</th>
-                                    <th class="text-center">Stock Mínimo</th>
-                                    <th class="text-end">Precio Venta</th>
-                                    <th>Ubicación</th>
-                                    <th class="text-center">Acciones</th>
+                                    <th scope="col">Cód. OEM</th>
+                                    <th scope="col">Descripción / Repuesto</th>
+                                    <th scope="col">Categoría</th>
+                                    <th scope="col">Marca</th>
+                                    <th scope="col" class="text-center">Stock Actual</th>
+                                    <th scope="col" class="text-center">Stock Mínimo</th>
+                                    <th scope="col" class="text-end">Precio Venta</th>
+                                    <th scope="col">Ubicación</th>
+                                    <th scope="col" class="text-center">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodyRepuestos">
@@ -714,12 +666,12 @@
                                 <table class="table af-table align-middle table-hover mb-0">
                                     <thead>
                                         <tr>
-                                            <th>Placa</th>
-                                            <th>Vehículo</th>
-                                            <th>Año</th>
-                                            <th>Kilometraje</th>
-                                            <th>Propietario</th>
-                                            <th class="text-center">Acción</th>
+                                            <th scope="col">Placa</th>
+                                            <th scope="col">Vehículo</th>
+                                            <th scope="col">Año</th>
+                                            <th scope="col">Kilometraje</th>
+                                            <th scope="col">Propietario</th>
+                                            <th scope="col" class="text-center">Acción</th>
                                         </tr>
                                     </thead>
                                     <tbody id="tbodyVehiculos">
@@ -743,9 +695,9 @@
                                 <table class="table af-table align-middle table-hover mb-0">
                                     <thead>
                                         <tr>
-                                            <th>DNI / RUC</th>
-                                            <th>Nombre / Razón Social</th>
-                                            <th>Teléfono</th>
+                                            <th scope="col">DNI / RUC</th>
+                                            <th scope="col">Nombre / Razón Social</th>
+                                            <th scope="col">Teléfono</th>
                                         </tr>
                                     </thead>
                                     <tbody id="tbodyClientes">
@@ -787,7 +739,7 @@
                     <h4 class="fw-bold mb-1"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>Historial Clínico de Mantenimientos &amp; Reparaciones</h4>
                     <p class="text-muted small mb-4">Ingrese la placa del automóvil para consultar todas las intervenciones, fechas, repuestos y costos asociados.</p>
 
-                    <div class="input-group mb-4" style="max-width: 450px;">
+                    <div class="dialog-compact input-group mb-4">
                         <span class="input-group-text bg-dark text-white fw-bold"><i class="fa-solid fa-car-rear me-1"></i> PLACA</span>
                         <input type="text" id="inputHistorialPlaca" class="form-control text-uppercase fw-bold" placeholder="Ej: V7A-456" maxlength="15">
                         <button class="btn btn-primary fw-semibold" onclick="consultarHistorialVehicular()">
@@ -841,7 +793,7 @@
                         <!-- Fila 1: Placa del Vehículo -->
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold text-secondary">Placa del Vehículo <span class="text-danger">*</span></label>
+                                <label for="citaInputPlaca" class="form-label small fw-bold text-secondary">Placa del Vehículo <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <span class="input-group-text bg-light"><i class="fa-solid fa-car-side text-danger"></i></span>
                                     <input type="text" class="form-control fw-bold font-monospace text-uppercase" id="citaInputPlaca" placeholder="V7A-456" maxlength="8" oninput="onCitaPlacaInput(this.value)" onblur="verificarPlacaParaCita(this.value)" required>
@@ -849,7 +801,7 @@
                                 <div class="form-text small" id="citaPlacaFeedback">Ingresa la placa para verificar si ya está registrada.</div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold text-secondary">Vehículo Detectado</label>
+                                <label for="citaVehiculoInfo" class="form-label small fw-bold text-secondary">Vehículo Detectado</label>
                                 <input type="text" class="form-control bg-light" id="citaVehiculoInfo" readonly placeholder="Buscando en el sistema...">
                             </div>
                         </div>
@@ -862,41 +814,41 @@
                             </div>
                             <div class="row g-2 mb-2">
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold text-secondary">Nombre y Apellido del Propietario <span class="text-danger">*</span></label>
+                                    <label for="citaNuevoClienteNombre" class="form-label small fw-semibold text-secondary">Nombre y Apellido del Propietario <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="citaNuevoClienteNombre" placeholder="Ej: Juan Perez">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold text-secondary">Teléfono de Contacto / WhatsApp <span class="text-danger">*</span></label>
+                                    <label for="citaNuevoClienteTelefono" class="form-label small fw-semibold text-secondary">Teléfono de Contacto / WhatsApp <span class="text-danger">*</span></label>
                                     <input type="tel" class="form-control form-control-sm" id="citaNuevoClienteTelefono" placeholder="Ej: 987654321">
                                 </div>
                             </div>
                             <div class="row g-2 mb-2">
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold text-secondary">Marca del Vehículo <span class="text-danger">*</span></label>
+                                    <label for="citaNuevoVehiculoMarca" class="form-label small fw-semibold text-secondary">Marca del Vehículo <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="citaNuevoVehiculoMarca" placeholder="Ej: Toyota, Nissan, Hyundai">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold text-secondary">Modelo del Vehículo <span class="text-danger">*</span></label>
+                                    <label for="citaNuevoVehiculoModelo" class="form-label small fw-semibold text-secondary">Modelo del Vehículo <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control form-control-sm" id="citaNuevoVehiculoModelo" placeholder="Ej: Hilux, Frontier, Accent">
                                 </div>
                             </div>
                             <!-- Datos opcionales -->
                             <div class="row g-2">
                                 <div class="col-md-4">
-                                    <label class="form-label small text-muted">Año (Opcional)</label>
+                                    <label for="citaNuevoVehiculoAnio" class="form-label small text-muted">Año (Opcional)</label>
                                     <input type="number" class="form-control form-control-sm" id="citaNuevoVehiculoAnio" placeholder="Ej: 2021" min="1990" max="2027">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label small text-muted">Kilometraje (Opcional)</label>
+                                    <label for="citaNuevoVehiculoKm" class="form-label small text-muted">Kilometraje (Opcional)</label>
                                     <input type="number" class="form-control form-control-sm" id="citaNuevoVehiculoKm" placeholder="Ej: 50000" min="0">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label small text-muted">Combustible (Opcional)</label>
+                                    <label for="citaNuevoVehiculoCombustible" class="form-label small text-muted">Combustible (Opcional)</label>
                                     <select class="form-select form-select-sm" id="citaNuevoVehiculoCombustible">
                                         <option value="Gasolina">Gasolina</option>
                                         <option value="Diesel">Diésel</option>
-                                        <option value="GLP / GNV">GLP / GNV</option>
-                                        <option value="Hibrido">Híbrido / Eléctrico</option>
+                                        <option value="GLP">GLP</option><option value="GNV">GNV</option>
+                                        <option value="Híbrido">Híbrido</option><option value="Eléctrico">Eléctrico</option>
                                     </select>
                                 </div>
                             </div>
@@ -905,11 +857,11 @@
                         <!-- Fila 2: Fecha deseada y Turno -->
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold text-secondary">Fecha Deseada <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control" id="citaInputFecha" required>
+                                <label for="citaInputFecha" class="form-label small fw-bold text-secondary">Fecha Deseada <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="citaInputFecha" data-fecha-futura required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label small fw-bold text-secondary">Turno Preferido <span class="text-danger">*</span></label>
+                                <label for="citaInputTurno" class="form-label small fw-bold text-secondary">Turno Preferido <span class="text-danger">*</span></label>
                                 <select class="form-select" id="citaInputTurno" required>
                                     <option value="MAÑANA" selected>Mañana (08:00 AM - 01:00 PM)</option>
                                     <option value="TARDE">Tarde (02:00 PM - 06:00 PM)</option>
@@ -918,8 +870,9 @@
                         </div>
 
                         <!-- Fila 3: Motivo de la Visita o Síntoma -->
-                        <div class="mb-4">
-                            <label class="form-label small fw-bold text-secondary">Motivo de la Visita o Fallo Reportado <span class="text-danger">*</span></label>
+                        <div class="mb-3"><label for="citaDocumento" class="form-label fw-bold">DNI o RUC del titular *</label><input id="citaDocumento" class="form-control" inputmode="numeric" pattern="[0-9]{8}|[0-9]{11}" maxlength="11" required><small class="text-muted">8 dígitos para DNI o 11 para RUC.</small></div>
+                            <div class="mb-4">
+                            <label for="citaInputMotivo" class="form-label small fw-bold text-secondary">Motivo de la Visita o Fallo Reportado <span class="text-danger">*</span></label>
                             <textarea class="form-control" id="citaInputMotivo" rows="3" placeholder="Describe brevemente qué necesita tu vehículo (ej: Mantenimiento preventivo, cambio de pastillas de freno, revisión por viaje, ruido al encender en frío...)" required></textarea>
                         </div>
 
@@ -941,27 +894,27 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-plus-circle me-2"></i>Apertura de Orden de Trabajo (Check-in)</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="formNuevaOT" onsubmit="guardarNuevaOT(event)">
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
-                                <label class="form-label fw-bold">Vehículo a Ingresar *</label>
+                                <label for="otSelectVehiculo" class="form-label fw-bold">Vehículo a Ingresar *</label>
                                 <select id="otSelectVehiculo" class="form-select" required>
                                     <option value="">Seleccione vehículo...</option>
                                 </select>
                             </div>
                             <div class="col-12 col-md-6">
-                                <label class="form-label fw-bold">Fecha Estimada de Entrega</label>
+                                <label for="otFechaEstimada" class="form-label fw-bold">Fecha Estimada de Entrega</label>
                                 <input type="datetime-local" id="otFechaEstimada" class="form-control">
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-bold">Falla o Motivo de Ingreso Reportado *</label>
+                                <label for="otFallaReportada" class="form-label fw-bold">Falla o Motivo de Ingreso Reportado *</label>
                                 <textarea id="otFallaReportada" class="form-control" rows="3" placeholder="Ej: Ruido al frenar, cambio de aceite 50,000 km, vibración en dirección..." required></textarea>
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-bold">Observaciones / Pertenencias</label>
+                                <label for="otObservaciones" class="form-label fw-bold">Observaciones / Pertenencias</label>
                                 <input type="text" id="otObservaciones" class="form-control" placeholder="Ej: Llave de repuesto en guantera, cuarto de tanque de combustible">
                             </div>
                         </div>
@@ -983,19 +936,19 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-gear me-2"></i>Asignar Mecánico Técnico</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="formAsignarMecanico" onsubmit="guardarAsignacionMecanico(event)">
                         <input type="hidden" id="asignarOtId">
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Mecánico Técnico Responsable *</label>
+                            <label for="selectMecanicoResponsable" class="form-label fw-bold">Mecánico Técnico Responsable *</label>
                             <select id="selectMecanicoResponsable" class="form-select" required>
                                 <option value="">Seleccione mecánico activo...</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Diagnóstico Preliminar</label>
+                            <label for="asignarDiagnosticoInicial" class="form-label fw-bold">Diagnóstico Preliminar</label>
                             <textarea id="asignarDiagnosticoInicial" class="form-control" rows="3" placeholder="Evaluación visual y confirmación del problema..."></textarea>
                         </div>
                         <div class="text-end">
@@ -1014,17 +967,17 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-wrench me-2"></i>Cargar Mano de Obra / Servicio</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="formAgregarServicio" onsubmit="guardarServicioManoObra(event)">
                         <input type="hidden" id="servicioOtId">
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Descripción del Trabajo *</label>
+                            <label for="servicioDescripcion" class="form-label fw-bold">Descripción del Trabajo *</label>
                             <input type="text" id="servicioDescripcion" class="form-control" placeholder="Ej: Afinamiento electrónico, purgado de frenos, escaneo..." required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Costo de Mano de Obra (S/) *</label>
+                            <label for="servicioCosto" class="form-label fw-bold">Costo de Mano de Obra (S/) *</label>
                             <input type="number" step="0.50" min="0" id="servicioCosto" class="form-control" placeholder="0.00" required>
                         </div>
                         <div class="text-end">
@@ -1043,20 +996,20 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-boxes-packing me-2"></i>Consumir Repuesto de Almacén</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="formAgregarRepuesto" onsubmit="guardarRepuestoEnOT(event)">
                         <input type="hidden" id="repuestoOtId">
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Repuesto del Catálogo *</label>
+                            <label for="selectRepuestoCatalogo" class="form-label fw-bold">Repuesto del Catálogo *</label>
                             <select id="selectRepuestoCatalogo" class="form-select" onchange="actualizarInfoRepuestoSeleccionado()" required>
                                 <option value="">Seleccione pieza...</option>
                             </select>
                             <div id="infoStockRepuesto" class="form-text mt-1 text-primary fw-semibold"></div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Cantidad a Consumir *</label>
+                            <label for="repuestoCantidad" class="form-label fw-bold">Cantidad a Consumir *</label>
                             <input type="number" min="1" id="repuestoCantidad" class="form-control" value="1" required>
                         </div>
                         <div class="alert alert-warning py-2 small mb-3">
@@ -1081,7 +1034,7 @@
                         <h5 class="modal-title fw-bold mb-0">Orden de Trabajo: <span id="detCodigoOT" class="text-info">---</span></h5>
                         <span id="detEstadoBadge" class="badge bg-primary">---</span>
                     </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <!-- Ficha Resumen -->
@@ -1117,8 +1070,8 @@
                     <table class="table table-sm align-middle mb-3">
                         <thead class="table-light">
                             <tr>
-                                <th>Descripción</th>
-                                <th class="text-end" style="width: 120px;">Costo (S/)</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col" class="column-short text-end">Costo (S/)</th>
                             </tr>
                         </thead>
                         <tbody id="detTbodyServicios">
@@ -1126,8 +1079,8 @@
                         </tbody>
                         <tfoot>
                             <tr>
-                                <th class="text-end">Subtotal Mano de Obra:</th>
-                                <th class="text-end text-primary" id="detSubtotalManoObra">S/ 0.00</th>
+                                <th scope="col" class="text-end">Subtotal Mano de Obra:</th>
+                                <th scope="col" class="text-end text-primary" id="detSubtotalManoObra">S/ 0.00</th>
                             </tr>
                         </tfoot>
                     </table>
@@ -1137,10 +1090,10 @@
                     <table class="table table-sm align-middle mb-4">
                         <thead class="table-light">
                             <tr>
-                                <th>Repuesto</th>
-                                <th class="text-center" style="width: 80px;">Cant.</th>
-                                <th class="text-end" style="width: 110px;">P. Unit (S/)</th>
-                                <th class="text-end" style="width: 120px;">Subtotal (S/)</th>
+                                <th scope="col">Repuesto</th>
+                                <th scope="col" class="column-number text-center">Cant.</th>
+                                <th scope="col" class="column-action text-end">P. Unit (S/)</th>
+                                <th scope="col" class="column-short text-end">Subtotal (S/)</th>
                             </tr>
                         </thead>
                         <tbody id="detTbodyRepuestos">
@@ -1148,8 +1101,8 @@
                         </tbody>
                         <tfoot>
                             <tr>
-                                <th colspan="3" class="text-end">Subtotal Repuestos:</th>
-                                <th class="text-end text-success" id="detSubtotalRepuestos">S/ 0.00</th>
+                                <th scope="col" colspan="3" class="text-end">Subtotal Repuestos:</th>
+                                <th scope="col" class="text-end text-success" id="detSubtotalRepuestos">S/ 0.00</th>
                             </tr>
                         </tfoot>
                     </table>
@@ -1175,41 +1128,41 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-car me-2"></i>Registrar Vehículo</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="formNuevoVehiculo" onsubmit="guardarNuevoVehiculo(event)">
                         <div class="row g-3">
                             <div class="col-6">
-                                <label class="form-label fw-bold">Placa *</label>
+                                <label for="vehPlaca" class="form-label fw-bold">Placa *</label>
                                 <input type="text" id="vehPlaca" class="form-control text-uppercase" placeholder="V7A-123" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Marca *</label>
+                                <label for="vehMarca" class="form-label fw-bold">Marca *</label>
                                 <input type="text" id="vehMarca" class="form-control" placeholder="Toyota" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Modelo *</label>
+                                <label for="vehModelo" class="form-label fw-bold">Modelo *</label>
                                 <input type="text" id="vehModelo" class="form-control" placeholder="Corolla" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Año</label>
+                                <label for="vehAnio" class="form-label fw-bold">Año</label>
                                 <input type="number" id="vehAnio" class="form-control" placeholder="2022">
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Kilometraje *</label>
+                                <label for="vehKm" class="form-label fw-bold">Kilometraje *</label>
                                 <input type="number" id="vehKm" class="form-control" placeholder="45000" min="0" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Color</label>
+                                <label for="vehColor" class="form-label fw-bold">Color</label>
                                 <input type="text" id="vehColor" class="form-control" placeholder="Plata">
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-bold">Número VIN</label>
+                                <label for="vehVin" class="form-label fw-bold">Número VIN</label>
                                 <input type="text" id="vehVin" class="form-control" placeholder="8AJBA3CD8E...">
-                            </div>
+                            </div><div class="col-md-6"><label for="vehiculoCombustible" class="form-label fw-bold">Combustible</label><select id="vehiculoCombustible" class="form-select"><option>Gasolina</option><option>Diésel</option><option>GLP</option><option>GNV</option><option>Híbrido</option><option>Eléctrico</option></select></div>
                             <div class="col-12">
-                                <label class="form-label fw-bold">Cliente Propietario *</label>
+                                <label for="vehSelectCliente" class="form-label fw-bold">Cliente Propietario *</label>
                                 <select id="vehSelectCliente" class="form-select" required>
                                     <option value="">Seleccione cliente...</option>
                                 </select>
@@ -1232,9 +1185,9 @@
                 <div class="modal-header bg-warning text-dark py-3">
                     <h5 class="modal-title fw-bold mb-0">
                         <i class="fa-solid fa-pen-to-square me-2"></i>Editar Ficha del Vehículo 
-                        <span class="badge bg-dark text-white ms-2 font-monospace" style="font-size: 0.75rem;">Solo Admin</span>
+                        <span class="text-note badge bg-dark text-white ms-2 font-monospace">Solo Admin</span>
                     </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div class="alert alert-warning py-2 px-3 small mb-3 border-warning-subtle">
@@ -1244,33 +1197,33 @@
                         <input type="hidden" id="editVehId">
                         <div class="row g-3">
                             <div class="col-6">
-                                <label class="form-label fw-bold small text-muted">Matrícula (Placa)</label>
+                                <label for="editVehPlaca" class="form-label fw-bold small text-muted">Matrícula (Placa)</label>
                                 <input type="text" id="editVehPlaca" class="form-control text-uppercase font-monospace fw-bold bg-light" readonly disabled>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold small">Año de Fabricación *</label>
+                                <label for="editVehAnio" class="form-label fw-bold small">Año de Fabricación *</label>
                                 <input type="number" id="editVehAnio" class="form-control" min="1980" max="2030" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold small">Marca *</label>
+                                <label for="editVehMarca" class="form-label fw-bold small">Marca *</label>
                                 <input type="text" id="editVehMarca" class="form-control" placeholder="Ej: Toyota" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold small">Modelo *</label>
+                                <label for="editVehModelo" class="form-label fw-bold small">Modelo *</label>
                                 <input type="text" id="editVehModelo" class="form-control" placeholder="Ej: Hilux 4x4" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold small">Color Exterior</label>
+                                <label for="editVehColor" class="form-label fw-bold small">Color Exterior</label>
                                 <input type="text" id="editVehColor" class="form-control" placeholder="Ej: Blanco Perlado">
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold small">Kilometraje (Odómetro) *</label>
+                                <label for="editVehKm" class="form-label fw-bold small">Kilometraje (Odómetro) *</label>
                                 <input type="number" id="editVehKm" class="form-control" min="0" required>
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-bold small">Número VIN / Chasis</label>
+                                <label for="editVehVin" class="form-label fw-bold small">Número VIN / Chasis</label>
                                 <input type="text" id="editVehVin" class="form-control text-uppercase font-monospace" placeholder="17 caracteres alfanuméricos">
-                            </div>
+                            </div><div class="col-md-6"><label for="editVehCombustible" class="form-label fw-bold">Combustible</label><select id="editVehCombustible" class="form-select"><option value="">No registrado</option><option>Gasolina</option><option>Diesel</option><option>Diésel</option><option>GLP</option><option>GNV</option><option>Híbrido</option><option>Eléctrico</option></select></div>
                         </div>
                         <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
                             <button type="button" class="btn btn-secondary px-3" data-bs-dismiss="modal">Cancelar</button>
@@ -1290,33 +1243,33 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i>Registrar Cliente</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="formNuevoCliente" onsubmit="guardarNuevoCliente(event)">
                         <div class="row g-3">
                             <div class="col-12">
-                                <label class="form-label fw-bold">DNI o RUC *</label>
+                                <label for="cliDni" class="form-label fw-bold">DNI o RUC *</label>
                                 <input type="text" id="cliDni" class="form-control" placeholder="72114455 o 2060..." required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Nombres *</label>
+                                <label for="cliNombre" class="form-label fw-bold">Nombres *</label>
                                 <input type="text" id="cliNombre" class="form-control" placeholder="Carlos" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Apellidos</label>
+                                <label for="cliApellido" class="form-label fw-bold">Apellidos</label>
                                 <input type="text" id="cliApellido" class="form-control" placeholder="Pérez">
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Teléfono</label>
+                                <label for="cliTelefono" class="form-label fw-bold">Teléfono</label>
                                 <input type="text" id="cliTelefono" class="form-control" placeholder="954123456">
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Email</label>
+                                <label for="cliEmail" class="form-label fw-bold">Email</label>
                                 <input type="email" id="cliEmail" class="form-control" placeholder="cliente@gmail.com">
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-bold">Dirección</label>
+                                <label for="cliDireccion" class="form-label fw-bold">Dirección</label>
                                 <input type="text" id="cliDireccion" class="form-control" placeholder="Av. Principal 123, Arequipa">
                             </div>
                         </div>
@@ -1336,17 +1289,17 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-boxes-stacked me-2"></i>Registrar Repuesto en Almacén</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="formNuevoRepuesto" onsubmit="guardarNuevoRepuesto(event)">
                         <div class="row g-3">
                             <div class="col-6">
-                                <label class="form-label fw-bold">Código OEM</label>
+                                <label for="repCodigo" class="form-label fw-bold">Código OEM</label>
                                 <input type="text" id="repCodigo" class="form-control text-uppercase" placeholder="FO-101">
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Categoría *</label>
+                                <label for="repCategoria" class="form-label fw-bold">Categoría *</label>
                                 <select id="repCategoria" class="form-select" required>
                                     <option value="FILTROS">Filtros</option>
                                     <option value="LUBRICANTES_FLUIDOS">Lubricantes &amp; Fluidos</option>
@@ -1357,31 +1310,31 @@
                                 </select>
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-bold">Nombre del Repuesto *</label>
+                                <label for="repNombre" class="form-label fw-bold">Nombre del Repuesto *</label>
                                 <input type="text" id="repNombre" class="form-control" placeholder="Filtro de Aceite Hilux" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Marca</label>
+                                <label for="repMarca" class="form-label fw-bold">Marca</label>
                                 <input type="text" id="repMarca" class="form-control" placeholder="Toyota Genuine">
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Ubicación en Almacén</label>
+                                <label for="repUbicacion" class="form-label fw-bold">Ubicación en Almacén</label>
                                 <input type="text" id="repUbicacion" class="form-control" placeholder="Estante A-1">
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Stock Inicial *</label>
+                                <label for="repStock" class="form-label fw-bold">Stock Inicial *</label>
                                 <input type="number" id="repStock" class="form-control" value="10" min="0" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Stock Mínimo (Alerta) *</label>
+                                <label for="repStockMin" class="form-label fw-bold">Stock Mínimo (Alerta) *</label>
                                 <input type="number" id="repStockMin" class="form-control" value="3" min="1" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Precio Venta (S/) *</label>
+                                <label for="repPrecio" class="form-label fw-bold">Precio Venta (S/) *</label>
                                 <input type="number" step="0.50" id="repPrecio" class="form-control" placeholder="45.00" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Costo Compra (S/)</label>
+                                <label for="repCosto" class="form-label fw-bold">Costo Compra (S/)</label>
                                 <input type="number" step="0.50" id="repCosto" class="form-control" placeholder="25.00">
                             </div>
                         </div>
@@ -1401,14 +1354,14 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h6 class="modal-title fw-bold"><i class="fa-solid fa-arrow-down-up-across-line me-2"></i>Ingreso de Stock</h6>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-3">
                     <form id="formReabastecer" onsubmit="guardarReabastecimiento(event)">
                         <input type="hidden" id="reabastecerRepuestoId">
                         <p class="small text-muted mb-2">Repuesto: <strong id="reabastecerNombre">---</strong></p>
                         <div class="mb-3">
-                            <label class="form-label fw-bold small">Cantidad a Ingresar *</label>
+                            <label for="reabastecerCantidad" class="form-label fw-bold small">Cantidad a Ingresar *</label>
                             <input type="number" min="1" id="reabastecerCantidad" class="form-control" value="5" required>
                         </div>
                         <button type="submit" class="btn btn-success w-100 fw-bold">
@@ -1426,21 +1379,21 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-plus me-2"></i>Registrar Mecánico Técnico</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="formNuevoMecanico" onsubmit="guardarNuevoMecanico(event)">
                         <div class="row g-3">
                             <div class="col-6">
-                                <label class="form-label fw-bold">Nombres *</label>
+                                <label for="mecNombre" class="form-label fw-bold">Nombres *</label>
                                 <input type="text" id="mecNombre" class="form-control" placeholder="Carlos Alberto" required>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Apellidos *</label>
+                                <label for="mecApellido" class="form-label fw-bold">Apellidos *</label>
                                 <input type="text" id="mecApellido" class="form-control" placeholder="Quispe" required>
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-bold">Especialidad Técnica *</label>
+                                <label for="mecEspecialidad" class="form-label fw-bold">Especialidad Técnica *</label>
                                 <select id="mecEspecialidad" class="form-select" required>
                                     <option value="MOTOR_GASOLINA">Motores Gasolina &amp; Afinamiento</option>
                                     <option value="MOTOR_DIESEL">Sistemas Diésel &amp; Inyección Common Rail</option>
@@ -1451,11 +1404,11 @@
                                 </select>
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Teléfono</label>
+                                <label for="mecTelefono" class="form-label fw-bold">Teléfono</label>
                                 <input type="text" id="mecTelefono" class="form-control" placeholder="951753852">
                             </div>
                             <div class="col-6">
-                                <label class="form-label fw-bold">Email</label>
+                                <label for="mecEmail" class="form-label fw-bold">Email</label>
                                 <input type="email" id="mecEmail" class="form-control" placeholder="carlos@autofix.pe">
                             </div>
                         </div>
@@ -1475,16 +1428,16 @@
             <div class="modal-content">
                 <div class="modal-header modal-header-af">
                     <h5 class="modal-title fw-bold"><i class="fa-solid fa-lock me-2"></i>Iniciar Sesión - AutoFix Pro</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body p-4">
                     <form id="formLogin" onsubmit="ejecutarLogin(event)">
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Usuario / Username *</label>
+                            <label for="loginUsername" class="form-label fw-bold">Usuario / Username *</label>
                             <input type="text" id="loginUsername" class="form-control" placeholder="Ej: admin, mecanico, cajero" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Contraseña *</label>
+                            <label for="loginPassword" class="form-label fw-bold">Contraseña *</label>
                             <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
                         </div>
 
@@ -1520,7 +1473,17 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <!-- Scripts Bootstrap 5.3 & App JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="app.js"></script>
+
+    <div class="modal fade" id="modalGestionCita" tabindex="-1" aria-labelledby="gestionCitaTitulo" aria-hidden="true"><div class="modal-dialog"><div class="modal-content"><form onsubmit="guardarGestionCita(event)"><div class="modal-header"><h2 class="modal-title fs-5" id="gestionCitaTitulo">Gestionar cita</h2><button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button></div><div class="modal-body"><div id="gestionCitaFechaGrupo" class="mb-3"><label for="gestionCitaFecha" class="form-label">Fecha de atención</label><input id="gestionCitaFecha" type="date" class="form-control"></div><div id="gestionCitaHoraGrupo" class="mb-3"><label for="gestionCitaHora" class="form-label">Hora de atención</label><input id="gestionCitaHora" type="time" value="10:00" class="form-control"></div><label for="gestionCitaMensaje" class="form-label">Mensaje para el cliente</label><textarea id="gestionCitaMensaje" class="form-control" maxlength="400" rows="3"></textarea><p id="gestionCitaError" class="text-danger mt-2" role="alert"></p></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary">Guardar respuesta</button></div></form></div></div></div>
+    <div class="modal fade" id="modalMovimientos" tabindex="-1" aria-labelledby="movimientosTitulo" aria-hidden="true"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 id="movimientosTitulo" class="modal-title fs-5">Movimientos de inventario</h2><button type="button" class="btn-close" aria-label="Cerrar" data-bs-dismiss="modal"></button></div><div class="modal-body"><p class="text-muted">Entradas y salidas con saldo y responsable. Últimos 200 movimientos.</p><div class="table-responsive"><table class="table af-table"><thead><tr><th scope="col">Fecha</th><th scope="col">Movimiento</th><th scope="col">Cantidad</th><th scope="col">Saldo</th><th scope="col">Responsable</th><th scope="col">Referencia</th></tr></thead><tbody id="movimientosCuerpo"></tbody></table></div></div></div></div></div>
+    <script defer src="/vendor/bootstrap.bundle.min.js"></script>
+    <script defer src="/js/etiquetas.js"></script>
+    <script defer src="/js/api.js"></script>
+    <script defer src="/js/auth.js"></script>
+    <script defer src="/js/portal.js"></script>
+    <script defer src="/js/gestion.js"></script>
+    <script defer src="/js/citas.js"></script>
+    <script defer src="/js/agenda.js"></script>
+    <script defer src="/app.js"></script>
 </body>
 </html>
